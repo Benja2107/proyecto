@@ -41,7 +41,7 @@
                             {{ \App\Models\Reserva::ESTADOS[$reserva->estado] ?? $reserva->estado }}
                         </span>
                     </div>
-                    <p class="text-sm text-gray-600 mt-1">{{ $reserva->ramo }} · {{ $reserva->carrera->nombre }}</p>
+                    <p class="text-sm text-gray-600 mt-1">{{ $reserva->asignatura }} · {{ $reserva->carrera->nombre }}</p>
                     @if($encargado)
                         <p class="text-xs text-gray-500 mt-0.5">Docente: <span class="font-semibold text-gray-700">{{ $reserva->user->name }}</span></p>
                     @endif

@@ -30,9 +30,7 @@
             <section class="lg:col-span-2 bg-white border border-gray-200 rounded-xl">
                 <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
                     <h2 class="font-bold text-gray-900">Insumos</h2>
-                    <span class="text-sm {{ $total > \App\Models\Reserva::LIMITE ? 'text-red-700 font-semibold' : 'text-gray-500' }}">
-                        {{ $total }} de {{ \App\Models\Reserva::LIMITE }} unidades
-                    </span>
+                    <span class="text-sm text-gray-500">{{ $total }} {{ $total === 1 ? 'unidad' : 'unidades' }}</span>
                 </div>
 
                 <ul class="divide-y divide-gray-100">
@@ -59,7 +57,7 @@
                                     <button type="submit" name="cantidad" value="{{ $linea['cantidad'] - 1 }}" class="px-3 h-full text-gray-600 hover:bg-gray-100 font-bold" title="Quitar uno">−</button>
                                     <span class="w-10 text-center text-sm font-bold">{{ $linea['cantidad'] }}</span>
                                     <button type="submit" name="cantidad" value="{{ $linea['cantidad'] + 1 }}" class="px-3 h-full text-gray-600 hover:bg-gray-100 font-bold disabled:opacity-30" title="Agregar uno"
-                                            @disabled($linea['cantidad'] >= $insumo->stock || $total >= \App\Models\Reserva::LIMITE)>+</button>
+                                            @disabled($linea['cantidad'] >= $insumo->stock)>+</button>
                                 </form>
                                 <!-- Quitar del carro -->
                                 <form method="POST" action="{{ url('/carrito/' . $insumo->id) }}">
@@ -78,7 +76,7 @@
             <!-- Datos de la reserva -->
             <section class="bg-white border border-gray-200 rounded-xl">
                 <div class="px-5 py-4 border-b border-gray-100">
-                    <h2 class="font-bold text-gray-900">Detalles del ramo</h2>
+                    <h2 class="font-bold text-gray-900">Detalles de la reserva</h2>
                 </div>
 
                 <form method="POST" action="{{ url('/carrito/confirmar') }}" id="form-reserva" class="px-5 py-5 space-y-4">
@@ -97,10 +95,10 @@
                     </div>
 
                     <div>
-                        <label for="ramo" class="block text-sm font-medium mb-1.5">Nombre del ramo</label>
-                        <input id="ramo" name="ramo" type="text" required maxlength="120" value="{{ old('ramo') }}" placeholder="Ej: Taller de Hardware"
-                               class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-[#D6092C] focus:ring-4 focus:ring-red-100 @error('ramo') border-red-400 @enderror">
-                        @error('ramo') <p class="text-xs text-red-700 mt-1">{{ $message }}</p> @enderror
+                        <label for="asignatura" class="block text-sm font-medium mb-1.5">Asignatura</label>
+                        <input id="asignatura" name="asignatura" type="text" required maxlength="120" value="{{ old('asignatura') }}" placeholder="Ej: Taller de Hardware"
+                               class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-[#D6092C] focus:ring-4 focus:ring-red-100 @error('asignatura') border-red-400 @enderror">
+                        @error('asignatura') <p class="text-xs text-red-700 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <!-- Fecha y hora (calendario con el horario del pañol) -->
@@ -134,10 +132,7 @@
                         </div>
                     </div>
 
-                    <p class="text-xs text-[#D6092C]">* Máximo {{ \App\Models\Reserva::LIMITE }} unidades por reserva.</p>
-
-                    <button type="submit" class="w-full bg-[#D6092C] hover:bg-[#b5071f] text-white font-bold py-3 rounded-lg shadow-sm disabled:opacity-50"
-                            @disabled($total > \App\Models\Reserva::LIMITE)>
+                    <button type="submit" class="w-full bg-[#D6092C] hover:bg-[#b5071f] text-white font-bold py-3 rounded-lg shadow-sm">
                         Confirmar reserva
                     </button>
                 </form>

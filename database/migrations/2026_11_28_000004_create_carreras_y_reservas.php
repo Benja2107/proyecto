@@ -23,7 +23,6 @@ return new class extends Migration
             'Ingeniería de Ejecución en Informática',
             'Técnico Universitario en Construcción',
             'Técnico Universitario en Electricidad Industrial',
-            'Técnico Universitario en Electromecánica',
             'Técnico Universitario en Refrigeración y Climatización Industrial',
         ]));
 

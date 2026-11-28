@@ -31,7 +31,6 @@ Route::middleware('auth')->group(function () {
         return view('solicitud', [
             'item' => $insumo,
             'enCarro' => $carro[$insumo->id] ?? 0,
-            'totalCarro' => array_sum($carro),
         ]);
     })->missing(fn () => redirect('/'));
 

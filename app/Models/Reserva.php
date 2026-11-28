@@ -9,9 +9,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Reserva extends Model
 {
-    // maximo de unidades por reserva
-    public const LIMITE = 10;
-
     public const ESTADOS = [
         'pendiente' => 'Pendiente',
         'entregada' => 'Entregada',
@@ -26,7 +23,7 @@ class Reserva extends Model
         6 => [10, 14],
     ];
 
-    protected $fillable = ['user_id', 'carrera_id', 'ramo', 'fecha_necesitada', 'estado'];
+    protected $fillable = ['user_id', 'carrera_id', 'asignatura','fecha_necesitada', 'estado'];
 
     protected function casts(): array
     {

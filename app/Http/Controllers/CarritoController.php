@@ -76,11 +76,11 @@ class CarritoController extends Controller
     {
         $datos = $request->validate([
             'carrera_id' => ['required', 'exists:carreras,id'],
-            'ramo' => ['required', 'string', 'max:120'],
+            'asignatura' => ['required', 'string', 'max:120'],
             'fecha_necesitada' => ['required', 'date_format:Y-m-d\TH:i'],
         ], [
             'carrera_id.required' => 'Selecciona la carrera.',
-            'ramo.required' => 'Escribe el nombre del ramo.',
+            'asignatura.required' => 'Escribe el nombre de la asignatura.',
             'fecha_necesitada.required' => 'Elige para cuándo lo necesitas.',
             'fecha_necesitada.date_format' => 'La fecha no es válida.',
         ]);
@@ -94,16 +94,13 @@ class CarritoController extends Controller
         if (! $carro) {
             return back()->withErrors(['carro' => 'Tu carro está vacío.']);
         }
-        if (array_sum($carro) > Reserva::LIMITE) {
-            return back()->withInput()->withErrors(['carro' => 'Máximo ' . Reserva::LIMITE . ' unidades por reserva.']);
-        }
 
         try {
             $reserva = DB::transaction(function () use ($carro, $datos, $fecha, $request) {
                 $reserva = Reserva::create([
                     'user_id' => $request->user()->id,
                     'carrera_id' => $datos['carrera_id'],
-                    'ramo' => trim($datos['ramo']),
+                    'asignatura' => trim($datos['asignatura']),
                     'fecha_necesitada' => $fecha,
                 ]);
 
@@ -133,16 +130,11 @@ class CarritoController extends Controller
         return redirect('/reservas')->with('exito', "Reserva #{$reserva->id} confirmada para el " . $fecha->format('d-m-Y \a \l\a\s H:i') . '.');
     }
 
-    // valida stock y limite antes de cambiar una cantidad
+    // revisa que haya stock antes de cambiar una cantidad
     private function revisar(array $carro, Insumo $insumo, int $cantidad): ?string
     {
         if ($cantidad > $insumo->stock) {
             return "Solo quedan {$insumo->stock} unidades de {$insumo->nombre}.";
-        }
-
-        $total = array_sum($carro) - ($carro[$insumo->id] ?? 0) + $cantidad;
-        if ($total > Reserva::LIMITE) {
-            return 'Máximo ' . Reserva::LIMITE . ' unidades por reserva (ya tienes ' . array_sum($carro) . ' en el carro).';
         }
 
         return null;

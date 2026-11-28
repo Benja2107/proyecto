@@ -46,7 +46,7 @@
         </nav>
 
         <!-- Contenedor principal (2 columnas) -->
-        @php($maximo = min($item['stock'] - $enCarro, \App\Models\Reserva::LIMITE - $totalCarro))
+        @php($maximo = $item['stock'] - $enCarro)
         <div class="bg-white border border-gray-200 rounded-lg p-6 lg:p-10 shadow-sm"
              x-data="{
                  cantidad: 1,
@@ -113,7 +113,7 @@
                         @if($item['stock'] > 0 && $maximo <= 0)
                             <button type="button" disabled
                                     class="w-full h-11 bg-gray-200 text-gray-500 text-sm font-semibold rounded cursor-not-allowed">
-                                {{ $enCarro >= $item['stock'] ? 'Ya tienes todo el stock en tu carro' : 'Llegaste al máximo de ' . \App\Models\Reserva::LIMITE . ' unidades por reserva' }}
+                                Ya tienes todo el stock en tu carro
                             </button>
                         @elseif($item['stock'] > 0)
                             <div class="flex items-center gap-3">
