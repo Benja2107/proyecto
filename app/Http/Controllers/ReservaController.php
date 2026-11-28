@@ -7,7 +7,7 @@ use App\Models\Reserva;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-// el docente ve sus reservas, el encargado ve todas y las gestiona
+// reservas de los docentes
 class ReservaController extends Controller
 {
     public function index(Request $request)
@@ -22,7 +22,7 @@ class ReservaController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        // cuantas hay en cada estado, para las pestañas
+        // cantidad por estado para las pestañas
         $conteo = Reserva::query()
             ->when(! $encargado, fn ($q) => $q->where('user_id', $request->user()->id))
             ->selectRaw('estado, count(*) as n')->groupBy('estado')->pluck('n', 'estado');
@@ -42,7 +42,7 @@ class ReservaController extends Controller
     {
         abort_unless($reserva->estado === 'entregada', 422);
 
-        // vuelve al stock lo que no es fungible (lo fungible se gasta)
+        // lo fungible no se devuelve
         DB::transaction(function () use ($reserva) {
             foreach ($reserva->solicitudes as $linea) {
                 if ($linea->insumo && ! $linea->insumo->fungible) {
@@ -57,7 +57,7 @@ class ReservaController extends Controller
 
     public function cancelar(Request $request, Reserva $reserva)
     {
-        // el docente solo puede cancelar las suyas
+        // el docente solo cancela las suyas
         abort_unless($request->user()->can('encargado') || $reserva->user_id === $request->user()->id, 403);
         abort_unless($reserva->estado === 'pendiente', 422);
 

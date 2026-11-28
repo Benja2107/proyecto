@@ -12,7 +12,7 @@
                      style="filter: brightness(0) invert(1);"
                      onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                 
-                <!-- Respaldo visual automático por si la imagen tiene otra extensión -->
+                <!-- Por si no carga el logo -->
                 <div style="display: none;" class="items-center space-x-2">
                     <span class="text-2xl font-black tracking-tight text-white">UCSC</span>
                 </div>
@@ -55,7 +55,7 @@
                         @endif
                     </a>
                 @endcan
-                <a href="{{ url('/carrito') }}" class="relative inline-flex items-center gap-2 text-xs font-semibold text-[#c8102e] bg-white hover:bg-red-50 px-4 py-2 rounded-full shadow-sm transition-colors">@if($unidadesCarro)<span class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-gray-900 text-white text-[11px] font-bold flex items-center justify-center">{{ $unidadesCarro }}</span>@endif<svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"/></svg>Carro</a>
+                <a href="{{ url('/carrito') }}" class="relative inline-flex items-center gap-2 text-xs font-semibold text-[#D6092C] bg-white hover:bg-red-50 px-4 py-2 rounded-full shadow-sm transition-colors">@if($unidadesCarro)<span class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-gray-900 text-white text-[11px] font-bold flex items-center justify-center">{{ $unidadesCarro }}</span>@endif<svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"/></svg>Carro</a>
 
                 <!-- Menú del usuario -->
                 <div class="relative" x-data="{ menu: false }" @click.away="menu = false">
@@ -68,17 +68,17 @@
                         <div class="px-4 pb-2 border-b border-gray-100">
                             <p class="text-sm font-semibold text-gray-800 truncate">{{ auth()->user()->name }}</p>
                             <p class="text-xs text-gray-500 truncate">{{ auth()->user()->email }}</p>
-                            <span class="inline-block mt-1.5 text-[10px] font-bold uppercase tracking-wider {{ auth()->user()->esEncargado() ? 'text-[#c8102e]' : 'text-gray-600' }}">
+                            <span class="inline-block mt-1.5 text-[10px] font-bold uppercase tracking-wider {{ auth()->user()->esEncargado() ? 'text-[#D6092C]' : 'text-gray-600' }}">
                                 {{ auth()->user()->esEncargado() ? 'Encargado del pañol' : 'Docente' }}
                             </span>
                         </div>
-                        <a href="{{ url('/reservas') }}" class="w-full px-4 py-2 mt-1 text-sm text-gray-700 hover:bg-red-50 hover:text-[#c8102e] flex items-center gap-2">
+                        <a href="{{ url('/reservas') }}" class="w-full px-4 py-2 mt-1 text-sm text-gray-700 hover:bg-red-50 hover:text-[#D6092C] flex items-center gap-2">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"/></svg>
                             {{ auth()->user()->esEncargado() ? 'Reservas' : 'Mis reservas' }}
                         </a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit" class="w-full text-left px-4 py-2 mt-1 text-sm text-gray-700 hover:bg-red-50 hover:text-[#c8102e] flex items-center gap-2">
+                            <button type="submit" class="w-full text-left px-4 py-2 mt-1 text-sm text-gray-700 hover:bg-red-50 hover:text-[#D6092C] flex items-center gap-2">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9"/></svg>
                                 Cerrar sesión
                             </button>
@@ -96,7 +96,7 @@
         <!-- Barra lateral (filtros) -->
         <aside class="w-full md:w-72 flex-shrink-0 pb-2" x-data="{ filtrosAbiertos: false }">
 
-            <!-- Filtros (en celular se pliegan) -->
+            <!-- Filtros -->
             <div class="flex items-center justify-between px-1 mb-4 md:mb-4">
                 <button type="button" @click="filtrosAbiertos = !filtrosAbiertos"
                         class="flex items-center gap-2 text-sm font-bold text-gray-800 md:cursor-default">
@@ -265,7 +265,7 @@
                                 <!-- Editar y eliminar -->
                                 <div class="absolute top-4 right-4 z-10 flex gap-1.5">
                                     <a href="{{ url('/insumos/' . $item['id'] . '/editar') }}" title="Editar insumo"
-                                       class="w-8 h-8 rounded-full bg-white/90 border border-gray-200 text-gray-600 hover:text-[#c8102e] hover:border-red-300 shadow-sm flex items-center justify-center">
+                                       class="w-8 h-8 rounded-full bg-white/90 border border-gray-200 text-gray-600 hover:text-[#D6092C] hover:border-red-300 shadow-sm flex items-center justify-center">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Z"/></svg>
                                     </a>
                                     <form method="POST" action="{{ url('/insumos/' . $item['id']) }}"
@@ -339,7 +339,7 @@
                 </div>
             </div> 
 
-            <!-- Botón cargar más (solo aparece si quedan artículos por mostrar) -->
+            <!-- Botón cargar más -->
             @if(count($insumos) < $totalResultados)
                 <div class="mt-8 pt-6 border-t border-gray-100 text-center">
                     <button type="button" 

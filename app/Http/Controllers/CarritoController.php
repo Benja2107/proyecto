@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
-// el carro se guarda en la sesion como [id del insumo => cantidad]
+// el carro lo guardo en la sesion con el id del insumo y la cantidad
 class CarritoController extends Controller
 {
     public function index(Request $request)
@@ -18,7 +18,7 @@ class CarritoController extends Controller
         $carro = $request->session()->get('carro', []);
         $insumos = Insumo::whereIn('id', array_keys($carro))->get()->keyBy('id');
 
-        // si algun insumo ya no existe se saca del carro
+        // saco los insumos que ya no existen
         $carro = array_intersect_key($carro, $insumos->all());
         $request->session()->put('carro', $carro);
 
@@ -105,7 +105,7 @@ class CarritoController extends Controller
                 ]);
 
                 foreach ($carro as $id => $cantidad) {
-                    // descuenta solo si todavia alcanza el stock, si no se deshace todo
+                    // descuento solo si alcanza el stock, si no se cancela todo
                     $ok = Insumo::whereKey($id)->where('stock', '>=', $cantidad)->decrement('stock', $cantidad);
                     if (! $ok) {
                         throw new \RuntimeException(Insumo::withTrashed()->find($id)?->nombre ?? 'un insumo');
@@ -130,7 +130,7 @@ class CarritoController extends Controller
         return redirect('/reservas')->with('exito', "Reserva #{$reserva->id} confirmada para el " . $fecha->format('d-m-Y \a \l\a\s H:i') . '.');
     }
 
-    // revisa que haya stock antes de cambiar una cantidad
+    // revisar stock
     private function revisar(array $carro, Insumo $insumo, int $cantidad): ?string
     {
         if ($cantidad > $insumo->stock) {

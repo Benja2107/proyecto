@@ -41,7 +41,7 @@ class User extends Authenticatable
         return $this->hasMany(Reserva::class);
     }
 
-    // deja el rut sin puntos y con guion (12345678-9)
+    // deja el rut sin puntos y con guion
     public static function normalizarRut(string $rut): string
     {
         $limpio = strtoupper(preg_replace('/[^0-9kK]/', '', $rut));

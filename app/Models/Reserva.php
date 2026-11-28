@@ -16,7 +16,7 @@ class Reserva extends Model
         'cancelada' => 'Cancelada',
     ];
 
-    // horario del pañol: dia de la semana (1 = lunes) => [apertura, cierre]
+    // horario de atencion, de lunes (1) a sabado (6)
     public const HORARIO = [
         1 => [10, 19], 2 => [10, 19], 3 => [10, 19], 4 => [10, 19],
         5 => [10, 18],
@@ -50,7 +50,7 @@ class Reserva extends Model
         return $this->solicitudes->sum('cantidad');
     }
 
-    // revisa que la fecha este dentro del horario del pañol, devuelve el error o null
+    // valida que la fecha este dentro del horario
     public static function errorDeHorario(Carbon $fecha): ?string
     {
         if ($fecha->isPast()) {

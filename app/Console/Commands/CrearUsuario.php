@@ -7,8 +7,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
-// crea o actualiza una cuenta, la contraseña se pide por consola
-// ej: php artisan usuarios:crear "Juan Pérez" juan.perez@ucsc.cl --rut=12.345.678-9 --rol=docente
+// para crear las cuentas de los docentes y el encargado
 class CrearUsuario extends Command
 {
     protected $signature = 'usuarios:crear

@@ -14,18 +14,25 @@
 <body class="bg-gray-100 min-h-screen flex items-center justify-center px-4 py-10">
 
     <main class="w-full max-w-md">
-        <div class="bg-white rounded-2xl shadow-xl border-t-[6px] border-[#c8102e] overflow-hidden">
+        <div class="bg-white rounded-2xl shadow-xl border-t-[6px] border-[#D6092C] overflow-hidden">
 
             <div class="px-8 sm:px-12 pt-10 pb-8">
 
                 <!-- Logo del sistema -->
                 <div class="text-center" style="font-family: 'Montserrat', sans-serif;">
-                    <div class="inline-block">
-                        <div class="text-6xl font-extrabold tracking-tight leading-none text-[#c8102e]">PAÑOL</div>
-                        <div class="mt-2 border-t-2 border-[#c8102e]"></div>
-                        <p class="mt-1.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] text-gray-800 whitespace-nowrap" style="text-align-last: justify;">
-                            Inventario y solicitudes de insumos
-                        </p>
+                    <div class="inline-flex items-center gap-3.5">
+                        <span class="w-16 h-16 rounded-2xl bg-[#D6092C] text-white flex items-center justify-center flex-shrink-0">
+                            <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/>
+                                <path d="M12 12l8 -4.5"/>
+                                <path d="M12 12l0 9"/>
+                                <path d="M12 12l-8 -4.5"/>
+                            </svg>
+                        </span>
+                        <span class="text-left">
+                            <span class="block text-5xl font-extrabold tracking-tight leading-none text-[#D6092C]">PAÑOL</span>
+                            <span class="block mt-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-gray-800">Inventario UCSC</span>
+                        </span>
                     </div>
                 </div>
 
@@ -48,7 +55,7 @@
                             <svg class="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.1a7.5 7.5 0 0 1 15 0A17.9 17.9 0 0 1 12 21.75c-2.68 0-5.22-.59-7.5-1.65Z"/></svg>
                             <input id="usuario" name="usuario" type="text" value="{{ old('usuario') }}" required autofocus autocomplete="username"
                                    placeholder="Ej: 12.345.678-9"
-                                   class="w-full rounded-lg border border-gray-300 pl-11 pr-4 py-3 text-gray-800 placeholder-gray-400 outline-none transition focus:border-[#c8102e] focus:ring-4 focus:ring-red-100">
+                                   class="w-full rounded-lg border border-gray-300 pl-11 pr-4 py-3 text-gray-800 placeholder-gray-400 outline-none transition focus:border-[#D6092C] focus:ring-4 focus:ring-red-100">
                         </div>
                     </div>
 
@@ -59,20 +66,20 @@
                             <svg class="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/></svg>
                             <input id="password" name="password" type="password" required autocomplete="current-password"
                                    placeholder="Tu contraseña"
-                                   class="w-full rounded-lg border border-gray-300 pl-11 pr-20 py-3 text-gray-800 placeholder-gray-400 outline-none transition focus:border-[#c8102e] focus:ring-4 focus:ring-red-100">
+                                   class="w-full rounded-lg border border-gray-300 pl-11 pr-20 py-3 text-gray-800 placeholder-gray-400 outline-none transition focus:border-[#D6092C] focus:ring-4 focus:ring-red-100">
                             <button type="button" id="verPassword"
-                                    class="absolute right-2 top-1/2 -translate-y-1/2 text-sm text-gray-500 hover:text-[#c8102e] px-2 py-1 rounded">
+                                    class="absolute right-2 top-1/2 -translate-y-1/2 text-sm text-gray-500 hover:text-[#D6092C] px-2 py-1 rounded">
                                 Mostrar
                             </button>
                         </div>
                     </div>
 
                     <div class="flex justify-end text-sm">
-                        <a href="#" class="font-medium text-gray-600 hover:text-[#c8102e]">¿Olvidaste tu contraseña?</a>
+                        <a href="#" class="font-medium text-gray-600 hover:text-[#D6092C]">¿Olvidaste tu contraseña?</a>
                     </div>
 
                     <button type="submit"
-                            class="w-full bg-[#c8102e] hover:bg-[#a30d25] active:scale-[0.99] text-white font-bold py-3.5 rounded-lg shadow-md transition">
+                            class="w-full bg-[#D6092C] hover:bg-[#b5071f] active:scale-[0.99] text-white font-bold py-3.5 rounded-lg shadow-md transition">
                         Ingresar
                     </button>
                 </form>

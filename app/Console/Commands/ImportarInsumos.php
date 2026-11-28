@@ -169,7 +169,7 @@ class ImportarInsumos extends Command
         return self::SUCCESS;
     }
 
-    // saca el estante del texto, ej: "Pañol, Estante A1"
+    // saca el estante del texto del excel
     private function estante(string $espacio, int $linea): array
     {
         if (preg_match('/estante\s*([A-Za-z0-9]+)/iu', $espacio, $m)) {
@@ -182,7 +182,7 @@ class ImportarInsumos extends Command
         return Insumo::ubicarEstante(null);
     }
 
-    // deja solo el numero de la cantidad (ej: "19u" queda 19), si no hay numero queda 0
+    // deja solo el numero de la cantidad
     private function stock(string $texto, int $linea): int
     {
         $n = preg_match('/\d+/', $texto, $m) ? (int) $m[0] : 0;

@@ -36,7 +36,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // cada solicitud pasa a ser una linea de la reserva
+        // para saber a que reserva pertenece cada solicitud
         Schema::table('solicitudes', function (Blueprint $table) {
             $table->foreignId('reserva_id')->nullable()->after('id')->constrained('reservas')->cascadeOnDelete();
         });

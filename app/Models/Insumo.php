@@ -25,7 +25,7 @@ class Insumo extends Model
         'H' => 'Topografía y EPP',
     ];
 
-    // devuelve el estante y la letra del área, ej: A1 queda como Estante A1 en el área A
+    // estante y letra del area segun el codigo
     // si viene vacío o no se reconoce queda en Estante General
     public static function ubicarEstante(?string $codigo): array
     {
@@ -38,7 +38,7 @@ class Insumo extends Model
         return ['Estante General', 'G'];
     }
 
-    // codigo del estante para el formulario (ej: A1)
+    // codigo del estante para el formulario
     public function getCodigoEstanteAttribute(): string
     {
         return $this->estante === 'Estante General' ? '' : trim(str_ireplace('Estante', '', $this->estante));

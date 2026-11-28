@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
-    // carreras de la sede Talcahuano que faltaban (segun it.ucsc.cl/carreras)
+    // carreras que faltaban de la sede talcahuano
     private array $carreras = [
         'Técnico Universitario en Administración',
         'Técnico Universitario en Automatización Industrial',

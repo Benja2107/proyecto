@@ -11,7 +11,7 @@ class Catalogo extends Component
     public $buscar = '';
     public $areasSeleccionadas = [];
     public $filtroFungible = 'todos';
-    public $filtroStock = 'todos'; // todos | disponible | poco | agotado | reponer
+    public $filtroStock = 'todos'; // todos, disponible, poco, agotado o reponer
     public $ordenarPor = 'nombre_asc';
 
     // Cantidad de artículos que se muestran inicialmente
@@ -47,7 +47,7 @@ class Catalogo extends Component
 
     public function render()
     {
-        // Los insumos vienen de la tabla "insumos" (se cargan desde el Excel con: php artisan insumos:importar)
+        // insumos de la tabla, se cargan desde el excel
         $consulta = Insumo::query()
             ->when($this->areasSeleccionadas, fn ($q, $areas) => $q->whereIn('area_codigo', $areas))
             ->when(filled($this->buscar), function ($q) {

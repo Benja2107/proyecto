@@ -24,7 +24,7 @@ Route::middleware('auth')->group(function () {
         return view('welcome');
     });
 
-    // {insumo} se busca solo en la tabla "insumos" por su id; si no existe, vuelve al catálogo
+    // detalle del insumo
     Route::get('/solicitar/{insumo}', function (Request $request, Insumo $insumo) {
         $carro = $request->session()->get('carro', []);
 
@@ -41,7 +41,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/carrito/{insumo}', [CarritoController::class, 'actualizar'])->missing(fn () => redirect('/carrito'));
     Route::delete('/carrito/{insumo}', [CarritoController::class, 'quitar'])->missing(fn () => redirect('/carrito'));
 
-    // reservas (el docente ve las suyas, el encargado todas)
+    // reservas
     Route::get('/reservas', [ReservaController::class, 'index']);
     Route::post('/reservas/{reserva}/cancelar', [ReservaController::class, 'cancelar']);
 

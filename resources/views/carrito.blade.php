@@ -101,7 +101,7 @@
                         @error('asignatura') <p class="text-xs text-red-700 mt-1">{{ $message }}</p> @enderror
                     </div>
 
-                    <!-- Fecha y hora (calendario con el horario del pañol) -->
+                    <!-- Fecha y hora -->
                     <div class="relative" id="selector-fecha">
                         <label for="fecha_texto" class="block text-sm font-medium mb-1.5">¿Para cuándo lo necesitas?</label>
                         <input type="hidden" name="fecha_necesitada" id="fecha_necesitada" value="{{ old('fecha_necesitada') }}">
@@ -141,7 +141,7 @@
 
         <script>
             (() => {
-                // horario del pañol: dia (0 = domingo) => [abre, cierra]
+                // horario de atencion (0 es domingo)
                 const HORARIO = { 1: [10, 19], 2: [10, 19], 3: [10, 19], 4: [10, 19], 5: [10, 18], 6: [10, 14] };
                 const MINUTOS = ['00', '15', '30', '45'];
 
@@ -164,7 +164,7 @@
 
                 const opcion = (valor, texto) => Object.assign(document.createElement('option'), { value: valor, textContent: texto });
 
-                // horas que quedan disponibles para el dia elegido
+                // horas disponibles del dia elegido
                 const horasDelDia = (texto) => {
                     const fecha = new Date(texto + 'T12:00');
                     const rango = HORARIO[fecha.getDay()];
@@ -251,7 +251,7 @@
                     if (!oculto.value) { e.preventDefault(); panel.classList.remove('hidden'); }
                 });
 
-                // si vuelve con error, se muestra la fecha que habia elegido
+                // si hubo error se vuelve a mostrar la fecha
                 if (oculto.value) {
                     diaElegido = oculto.value.slice(0, 10);
                     mes = new Date(diaElegido + 'T12:00'); mes.setDate(1);
