@@ -36,6 +36,11 @@ class User extends Authenticatable
         return $this->hasMany(Solicitud::class);
     }
 
+    public function reservas(): HasMany
+    {
+        return $this->hasMany(Reserva::class);
+    }
+
     // deja el rut sin puntos y con guion (12345678-9)
     public static function normalizarRut(string $rut): string
     {

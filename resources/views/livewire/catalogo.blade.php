@@ -47,8 +47,15 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
                         Nuevo insumo
                     </a>
+                    <a href="{{ url('/reservas') }}" class="relative inline-flex items-center gap-1.5 text-xs font-semibold text-white border border-white/70 hover:bg-white/10 px-3.5 py-2 rounded-full transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25Z"/></svg>
+                        Reservas
+                        @if($reservasPendientes)
+                            <span class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-white text-[#D6092C] text-[11px] font-bold flex items-center justify-center shadow">{{ $reservasPendientes }}</span>
+                        @endif
+                    </a>
                 @endcan
-                <a href="{{ url('/carrito') }}" class="inline-flex items-center gap-2 text-xs font-semibold text-[#c8102e] bg-white hover:bg-red-50 px-4 py-2 rounded-full shadow-sm transition-colors"><svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"/></svg>Carro</a>
+                <a href="{{ url('/carrito') }}" class="relative inline-flex items-center gap-2 text-xs font-semibold text-[#c8102e] bg-white hover:bg-red-50 px-4 py-2 rounded-full shadow-sm transition-colors">@if($unidadesCarro)<span class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-gray-900 text-white text-[11px] font-bold flex items-center justify-center">{{ $unidadesCarro }}</span>@endif<svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"/></svg>Carro</a>
 
                 <!-- Menú del usuario -->
                 <div class="relative" x-data="{ menu: false }" @click.away="menu = false">
@@ -65,6 +72,10 @@
                                 {{ auth()->user()->esEncargado() ? 'Encargado del pañol' : 'Docente' }}
                             </span>
                         </div>
+                        <a href="{{ url('/reservas') }}" class="w-full px-4 py-2 mt-1 text-sm text-gray-700 hover:bg-red-50 hover:text-[#c8102e] flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"/></svg>
+                            {{ auth()->user()->esEncargado() ? 'Reservas' : 'Mis reservas' }}
+                        </a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" class="w-full text-left px-4 py-2 mt-1 text-sm text-gray-700 hover:bg-red-50 hover:text-[#c8102e] flex items-center gap-2">
@@ -101,22 +112,27 @@
             <div class="space-y-4" :class="filtrosAbiertos ? 'block' : 'hidden md:block'">
 
             <!-- Tipo de insumo -->
-            <section class="bg-white border border-gray-200 rounded-xl p-4">
-                <div class="flex items-center gap-2 mb-3">
-                    <h3 class="font-bold text-[11px] uppercase tracking-wider text-[#D6092C]">Tipo de insumo</h3>
-                    <div class="relative" x-data="{ abierto: false }">
-                        <button type="button" @click="abierto = !abierto" class="w-4 h-4 rounded-full bg-red-50 border border-red-300 hover:bg-red-100 text-red-700 flex items-center justify-center text-[10px] font-bold focus:outline-none">?</button>
-                        <div x-show="abierto" @click.away="abierto = false" style="display: none;" class="absolute left-6 top-0 w-56 bg-white border border-gray-200 p-3 text-xs text-gray-600 rounded-lg shadow-lg z-20 leading-relaxed">
-                            <strong>Fungible:</strong> se consume con el uso (ej. cinta, soldadura).<br>
-                            <strong>No fungible:</strong> se devuelve tras su uso (ej. herramientas).
+            <section class="bg-white border border-gray-200 rounded-xl p-4" x-data="{ abiertoTipo: true }">
+                <div class="w-full flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <button type="button" @click="abiertoTipo = !abiertoTipo" class="font-bold text-[11px] uppercase tracking-wider text-[#D6092C]">Tipo de insumo</button>
+                        <div class="relative" x-data="{ abierto: false }">
+                            <button type="button" @click="abierto = !abierto" class="w-4 h-4 rounded-full bg-red-50 border border-red-300 hover:bg-red-100 text-red-700 flex items-center justify-center text-[10px] font-bold focus:outline-none">?</button>
+                            <div x-show="abierto" @click.away="abierto = false" style="display: none;" class="absolute left-6 top-0 w-56 bg-white border border-gray-200 p-3 text-xs text-gray-600 rounded-lg shadow-lg z-20 leading-relaxed">
+                                <strong>Fungible:</strong> se consume con el uso (ej. cinta, soldadura).<br>
+                                <strong>No fungible:</strong> se devuelve tras su uso (ej. herramientas).
+                            </div>
                         </div>
                     </div>
+                    <button type="button" @click="abiertoTipo = !abiertoTipo" class="text-gray-400" title="Mostrar u ocultar">
+                        <svg class="w-4 h-4 transition-transform duration-200" :class="{ 'rotate-180': abiertoTipo }" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
                 </div>
-                <div class="space-y-1">
+                <div x-show="abiertoTipo" x-transition class="space-y-1 mt-3">
                     @foreach(['todos' => ['Todos', $totalInsumos], 'fungibles' => ['Fungibles', $cantidadFungibles], 'no_fungibles' => ['No fungibles', $totalInsumos - $cantidadFungibles]] as $valor => [$texto, $n])
                         <label class="flex items-center gap-3 px-2 py-1.5 rounded-lg cursor-pointer hover:bg-gray-50 {{ $filtroFungible === $valor ? 'bg-red-50/60' : '' }}">
                             <input type="radio" value="{{ $valor }}" wire:model.live="filtroFungible" class="text-[#D6092C] focus:ring-[#D6092C]">
-                            <span class="flex-1 text-sm {{ $filtroFungible === $valor ? 'font-semibold text-gray-900' : 'text-gray-700' }}">{{ $texto }}</span>
+                            <span class="flex-1 text-sm {{ $filtroFungible === $valor ? 'font-bold text-gray-900' : 'font-semibold text-gray-700' }}">{{ $texto }}</span>
                             <span class="text-xs text-gray-400 tabular-nums">{{ $n }}</span>
                         </label>
                     @endforeach
@@ -124,27 +140,27 @@
             </section>
 
             <!-- Estado del stock -->
-            <section class="bg-white border border-gray-200 rounded-xl p-4">
-                <h3 class="font-bold text-[11px] uppercase tracking-wider text-[#D6092C] mb-3">Estado del stock</h3>
+            <section class="bg-white border border-gray-200 rounded-xl p-4" x-data="{ abiertoStock: true }">
+                <button type="button" @click="abiertoStock = !abiertoStock" class="w-full flex items-center justify-between">
+                    <h3 class="font-bold text-[11px] uppercase tracking-wider text-[#D6092C]">Estado del stock</h3>
+                    <svg class="w-4 h-4 text-gray-400 transition-transform duration-200" :class="{ 'rotate-180': abiertoStock }" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
                 @php
                     $estados = [
-                        'todos' => ['Todos', null, $totalInsumos],
-                        'disponible' => ['Disponibles', 'bg-green-500', $totalInsumos - $cantidadPoco - $cantidadAgotados],
-                        'poco' => ['Poco stock', 'bg-amber-500', $cantidadPoco],
-                        'agotado' => ['Agotados', 'bg-red-500', $cantidadAgotados],
+                        'todos' => ['Todos', $totalInsumos],
+                        'disponible' => ['Disponibles', $totalInsumos - $cantidadPoco - $cantidadAgotados],
+                        'poco' => ['Poco stock', $cantidadPoco],
+                        'agotado' => ['Agotados', $cantidadAgotados],
                     ];
                     if (auth()->user()->can('encargado')) {
-                        $estados['reponer'] = ['Por reponer', 'bg-gray-400', $cantidadPoco + $cantidadAgotados];
+                        $estados['reponer'] = ['Por reponer', $cantidadPoco + $cantidadAgotados];
                     }
                 @endphp
-                <div class="space-y-1">
-                    @foreach($estados as $valor => [$texto, $punto, $n])
+                <div x-show="abiertoStock" x-transition class="space-y-1 mt-3">
+                    @foreach($estados as $valor => [$texto, $n])
                         <label class="flex items-center gap-3 px-2 py-1.5 rounded-lg cursor-pointer hover:bg-gray-50 {{ $filtroStock === $valor ? 'bg-red-50/60' : '' }}">
                             <input type="radio" value="{{ $valor }}" wire:model.live="filtroStock" class="text-[#D6092C] focus:ring-[#D6092C]">
-                            <span class="flex-1 flex items-center gap-2 text-sm {{ $filtroStock === $valor ? 'font-semibold text-gray-900' : 'text-gray-700' }}">
-                                @if($punto)<span class="w-2 h-2 rounded-full {{ $punto }}"></span>@endif
-                                {{ $texto }}
-                            </span>
+                            <span class="flex-1 text-sm {{ $filtroStock === $valor ? 'font-bold text-gray-900' : 'font-semibold text-gray-700' }}">{{ $texto }}</span>
                             <span class="text-xs text-gray-400 tabular-nums">{{ $n }}</span>
                         </label>
                     @endforeach
@@ -171,7 +187,7 @@
                             <span class="w-7 h-7 flex-shrink-0 rounded-lg flex items-center justify-center text-xs font-bold transition-colors {{ $marcada ? 'bg-[#D6092C] text-white' : 'bg-gray-100 text-[#D6092C] group-hover:bg-red-100' }}">
                                 {{ $letra }}
                             </span>
-                            <span class="flex-1 text-sm leading-snug {{ $marcada ? 'font-semibold text-gray-900' : 'text-gray-700' }}">{{ $nombreArea }}</span>
+                            <span class="flex-1 text-sm leading-snug {{ $marcada ? 'font-bold text-gray-900' : 'font-semibold text-gray-700' }}">{{ $nombreArea }}</span>
                             <span class="text-xs text-gray-400 tabular-nums">{{ $conteoAreas[$letra] ?? 0 }}</span>
                         </label>
                     @endforeach
@@ -292,19 +308,14 @@
                                 
                                 <div class="mt-auto flex items-end justify-between pt-3 border-t border-gray-50">
                                     <div>
-                                        <div class="flex items-center gap-1.5 mb-0.5">
-                                            @if($item['estado'] === 'Disponible')
-                                                <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
-                                                <span class="text-xs text-gray-700 font-bold">Disponible</span>
-                                            @elseif($item['estado'] === 'Poco Stock')
-                                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                                <span class="text-xs text-gray-700 font-bold">Poco Stock</span>
-                                            @else
-                                                <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
-                                                <span class="text-xs text-gray-400 font-bold">Agotado</span>
-                                            @endif
-                                        </div>
-                                        <span class="text-[11px] text-gray-500">{{ $item['stock'] }} copias restantes</span>
+                                        @if($item['estado'] === 'Disponible')
+                                            <p class="text-xs font-bold text-green-700">Disponible</p>
+                                        @elseif($item['estado'] === 'Poco Stock')
+                                            <p class="text-xs font-bold text-amber-600">Poco stock</p>
+                                        @else
+                                            <p class="text-xs font-bold text-red-700">Agotado</p>
+                                        @endif
+                                        <span class="text-[11px] text-gray-500">{{ $item['stock'] }} {{ $item['stock'] === 1 ? 'unidad' : 'unidades' }}</span>
                                     </div>
                                     
                                     @if($item['stock'] > 0)

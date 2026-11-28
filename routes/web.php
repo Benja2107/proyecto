@@ -1,12 +1,12 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CarritoController;
 use App\Http\Controllers\ExportarStockController;
 use App\Http\Controllers\InsumoController;
+use App\Http\Controllers\ReservaController;
 use App\Models\Insumo;
-use App\Models\Solicitud;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 // login
@@ -25,42 +25,26 @@ Route::middleware('auth')->group(function () {
     });
 
     // {insumo} se busca solo en la tabla "insumos" por su id; si no existe, vuelve al catálogo
-    Route::get('/solicitar/{insumo}', function (Insumo $insumo) {
-        return view('solicitud', ['item' => $insumo]);
+    Route::get('/solicitar/{insumo}', function (Request $request, Insumo $insumo) {
+        $carro = $request->session()->get('carro', []);
+
+        return view('solicitud', [
+            'item' => $insumo,
+            'enCarro' => $carro[$insumo->id] ?? 0,
+            'totalCarro' => array_sum($carro),
+        ]);
     })->missing(fn () => redirect('/'));
 
-    Route::post('/solicitar/{insumo}', function (Request $request, Insumo $insumo) {
-        $cantidad = $request->validate([
-            'cantidad' => ['required', 'integer', 'min:1'],
-        ])['cantidad'];
+    // carro
+    Route::get('/carrito', [CarritoController::class, 'index']);
+    Route::post('/carrito/confirmar', [CarritoController::class, 'confirmar']);
+    Route::post('/carrito/{insumo}', [CarritoController::class, 'agregar'])->missing(fn () => redirect('/'));
+    Route::patch('/carrito/{insumo}', [CarritoController::class, 'actualizar'])->missing(fn () => redirect('/carrito'));
+    Route::delete('/carrito/{insumo}', [CarritoController::class, 'quitar'])->missing(fn () => redirect('/carrito'));
 
-        $registrada = DB::transaction(function () use ($insumo, $cantidad, $request) {
-            // Descuenta solo si todavía alcanza el stock (evita que dos personas pidan lo mismo a la vez)
-            $filas = Insumo::whereKey($insumo->id)
-                ->where('stock', '>=', $cantidad)
-                ->decrement('stock', $cantidad);
-
-            if ($filas === 0) {
-                return false;
-            }
-
-            Solicitud::create([
-                'insumo_id' => $insumo->id,
-                'user_id' => $request->user()->id,
-                'cantidad' => $cantidad,
-            ]);
-
-            return true;
-        });
-
-        if (! $registrada) {
-            return back()->withErrors([
-                'cantidad' => 'No hay stock suficiente para esa cantidad. Recarga la página para ver el stock actual.',
-            ]);
-        }
-
-        return redirect('/')->with('exito', "Solicitud registrada: {$cantidad} unidad(es) de {$insumo->nombre}.");
-    })->missing(fn () => redirect('/'));
+    // reservas (el docente ve las suyas, el encargado todas)
+    Route::get('/reservas', [ReservaController::class, 'index']);
+    Route::post('/reservas/{reserva}/cancelar', [ReservaController::class, 'cancelar']);
 
     // solo encargado
     Route::middleware('can:encargado')->group(function () {
@@ -74,5 +58,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/insumos/{insumo}/editar', [InsumoController::class, 'edit'])->missing(fn () => redirect('/'));
         Route::put('/insumos/{insumo}', [InsumoController::class, 'update'])->missing(fn () => redirect('/'));
         Route::delete('/insumos/{insumo}', [InsumoController::class, 'destroy'])->missing(fn () => redirect('/'));
+
+        // gestion de reservas
+        Route::post('/reservas/{reserva}/entregar', [ReservaController::class, 'entregar']);
+        Route::post('/reservas/{reserva}/devolver', [ReservaController::class, 'devolver']);
     });
 });

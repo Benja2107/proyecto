@@ -46,10 +46,11 @@
         </nav>
 
         <!-- Contenedor principal (2 columnas) -->
+        @php($maximo = min($item['stock'] - $enCarro, \App\Models\Reserva::LIMITE - $totalCarro))
         <div class="bg-white border border-gray-200 rounded-lg p-6 lg:p-10 shadow-sm"
-             x-data="{ 
-                 cantidad: 1, 
-                 stockMaximo: {{ $item['stock'] }},
+             x-data="{
+                 cantidad: 1,
+                 stockMaximo: {{ max(0, $maximo) }},
                  incrementar() { if (this.cantidad < this.stockMaximo) this.cantidad++; },
                  decrementar() { if (this.cantidad > 1) this.cantidad--; }
              }">
@@ -84,17 +85,13 @@
                             <span class="text-3xl font-extrabold {{ $item['stock'] > 0 ? 'text-gray-900' : 'text-gray-400' }}">
                                 {{ $item['stock'] }}
                             </span>
-                            <span class="text-sm text-gray-600 font-medium">unidades disponibles</span>
+                            <span class="text-sm text-gray-700 font-bold">unidades disponibles</span>
                         </div>
 
                         @if($item['stock'] > 0)
-                            <span class="inline-flex items-center text-xs font-semibold text-green-700 mt-2">
-                                ● Insumo disponible para préstamo
-                            </span>
+                            <p class="text-xs font-semibold text-green-700 mt-2">Disponible para préstamo</p>
                         @else
-                            <span class="inline-flex items-center text-xs font-semibold text-red-700 mt-2">
-                                ● Insumo no disponible para préstamo
-                            </span>
+                            <p class="text-xs font-semibold text-red-700 mt-2">No disponible por ahora</p>
                         @endif
                     </div>
 
@@ -103,10 +100,22 @@
                         <div class="mb-4 text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{{ $message }}</div>
                     @enderror
 
-                    <form method="POST" action="{{ url('/solicitar/' . $item['id']) }}" class="space-y-4 mb-6">
+                    @if($enCarro)
+                        <div class="mb-4 text-xs text-gray-700 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+                            <span>Ya tienes <strong>{{ $enCarro }}</strong> en tu carro.</span>
+                            <a href="{{ url('/carrito') }}" class="font-semibold text-[#D6092C] hover:underline">Ver carro</a>
+                        </div>
+                    @endif
+
+                    <form method="POST" action="{{ url('/carrito/' . $item['id']) }}" class="space-y-4 mb-6">
                         @csrf
-                        
-                        @if($item['stock'] > 0)
+
+                        @if($item['stock'] > 0 && $maximo <= 0)
+                            <button type="button" disabled
+                                    class="w-full h-11 bg-gray-200 text-gray-500 text-sm font-semibold rounded cursor-not-allowed">
+                                {{ $enCarro >= $item['stock'] ? 'Ya tienes todo el stock en tu carro' : 'Llegaste al máximo de ' . \App\Models\Reserva::LIMITE . ' unidades por reserva' }}
+                            </button>
+                        @elseif($item['stock'] > 0)
                             <div class="flex items-center gap-3">
                                 
                                 <!-- Contador de cantidad: [-] 1 [+] -->
@@ -123,10 +132,10 @@
                                     </button>
                                 </div>
 
-                                <!-- Botón confirmar solicitud -->
+                                <!-- Botón agregar al carro -->
 <button type="submit" class="flex-1 h-11 bg-red-700 hover:bg-red-800 text-white text-sm font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 shadow-md">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                                    <span>Confirmar solicitud</span>
+                                    <span>Agregar al carro</span>
                                 </button>
                             </div>
                         @else

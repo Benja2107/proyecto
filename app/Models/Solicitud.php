@@ -9,7 +9,12 @@ class Solicitud extends Model
 {
     protected $table = 'solicitudes';
 
-    protected $fillable = ['insumo_id', 'user_id', 'cantidad'];
+    protected $fillable = ['reserva_id', 'insumo_id', 'user_id', 'cantidad'];
+
+    public function reserva(): BelongsTo
+    {
+        return $this->belongsTo(Reserva::class);
+    }
 
     public function insumo(): BelongsTo
     {

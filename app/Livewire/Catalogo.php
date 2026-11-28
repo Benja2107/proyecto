@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Insumo;
+use App\Models\Reserva;
 use Livewire\Component;
 
 class Catalogo extends Component
@@ -75,6 +76,9 @@ class Catalogo extends Component
             // para el aviso de stock
             'cantidadPoco' => Insumo::segunStock('poco')->count(),
             'cantidadAgotados' => Insumo::segunStock('agotado')->count(),
+            // para el encabezado
+            'unidadesCarro' => array_sum(session('carro', [])),
+            'reservasPendientes' => Reserva::where('estado', 'pendiente')->count(),
             // conteos de la barra lateral
             'conteoAreas' => Insumo::selectRaw('area_codigo, count(*) as n')->groupBy('area_codigo')->pluck('n', 'area_codigo'),
             'cantidadFungibles' => Insumo::where('fungible', true)->count(),
