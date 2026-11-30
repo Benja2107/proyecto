@@ -1,0 +1,513 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[scaled=0.95]{helvet}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage[margin=2.5cm,top=4.2cm,headheight=2.2cm,headsep=0.6cm]{geometry}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{babel,shapes.geometric,arrows.meta,positioning,calc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+
+% logo arriba de cada pagina
+\newcommand{\logoit}{\IfFileExists{logo_IT_talcahuano-01.png}{\includegraphics[height=2cm]{logo_IT_talcahuano-01.png}}{}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\logoit}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[L]{\logoit}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{portada}{\fancyhf{}\fancyhead[L]{\logoit}\renewcommand{\headrulewidth}{0pt}}
+
+\renewcommand{\arraystretch}{1.25}
+\setlength{\fboxsep}{0pt}
+\setlength{\fboxrule}{0.4pt}
+
+% captura de pantalla con borde
+\newcommand{\captura}[3][\textwidth]{%
+  \begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=#1]{img/#2}}
+    \caption{#3}
+  \end{figure}}
+
+\newcommand{\boton}[1]{\textbf{#1}}
+
+% estilos de los diagramas de flujo
+\tikzset{
+  paso/.style={draw, rounded corners=2pt, text width=4.2cm, align=center, minimum height=0.9cm, font=\small},
+  borde/.style={draw, rounded corners=0.45cm, minimum width=2.6cm, minimum height=0.9cm, font=\small\bfseries, fill=gray!15},
+  decision/.style={draw, diamond, aspect=2, text width=2cm, align=center, inner sep=1pt, font=\small},
+  caja/.style={draw, rounded corners=2pt, minimum width=3.4cm, minimum height=1.2cm, align=center, font=\small},
+  flecha/.style={-{Stealth[length=2.2mm]}, thick},
+  etiqueta/.style={font=\small}
+}
+
+\begin{document}
+
+% Portada
+\begin{titlepage}
+  \thispagestyle{portada}
+  \sffamily
+  \centering
+  \vspace*{3.5cm}
+  {\fontsize{32}{38}\selectfont\bfseries Automatización del pañol\par}
+  \vspace{0.8cm}
+  {\LARGE Manual de usuario\par}
+  \vspace{3cm}
+  {\large\bfseries Universidad Católica de la Santísima Concepción\par}
+  \vspace{0.2cm}
+  {\large Ingeniería de Ejecución en Informática\par}
+  \vspace{2.5cm}
+  {\Large Benjamín Muñoz\par}
+  \vfill
+  {\large \today\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Introducción}
+
+Este manual explica cómo usar el sistema del inventario del pañol. En la página se puede ver el catálogo de insumos del pañol, buscar lo que se necesita y solicitarlo para las clases. El encargado del pañol, además, puede agregar, editar y eliminar insumos y revisar el stock.
+
+\subsection{Tipos de usuario}
+
+\begin{itemize}
+  \item \textbf{Docente:} ve el catálogo, busca y filtra insumos, y los solicita.
+  \item \textbf{Encargado:} puede hacer todo lo del docente y además administra los insumos, descarga el stock y revisa qué insumos hay que reponer.
+\end{itemize}
+
+\subsection{Qué se necesita}
+
+\begin{itemize}
+  \item Un computador o celular con un navegador actualizado (Chrome, Edge o Firefox).
+  \item Conexión a internet.
+  \item Una cuenta creada por el administrador del sistema.
+\end{itemize}
+
+\subsection{Alcance}
+
+Este manual describe la parte del sistema que desarrollé. El carro y las reservas, que aparecen en el encabezado y en el menú de usuario, son parte del módulo de mi compañero de práctica y no se explican aquí.
+
+\newpage
+\section{Funcionamiento del sistema}
+
+\subsection{Cómo funciona}
+
+Antes, para saber si había un insumo en el pañol había que preguntar o revisar el Excel del inventario. Ahora el inventario se ve en una página web, con el stock real, y se actualiza solo a partir del mismo Excel que ya usaba el pañol.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+  \node[caja] (x) at (0,0) {Excel del\\inventario};
+  \node[caja] (s) at (4.7,0) {Sistema\\(base de datos)};
+  \node[caja, minimum width=3.8cm] (w) at (9.6,0) {Página web\\(catálogo)};
+  \node[caja, minimum width=1.8cm, minimum height=0.9cm] (doc) at (8.5,-2.8) {Docente};
+  \node[caja, minimum width=1.8cm, minimum height=0.9cm] (enc) at (10.7,-2.8) {Encargado};
+  \draw[flecha] (x) -- node[above, etiqueta] {cada 5 min} (s);
+  \draw[thick, <->, >={Stealth[length=2.2mm]}] (s) -- (w);
+  \draw[flecha] (doc.north) -- node[left, etiqueta, align=right] {busca y\\solicita} (doc.north |- w.south);
+  \draw[flecha] (enc.north) -- node[right, etiqueta, align=left] {administra\\insumos} (enc.north |- w.south);
+\end{tikzpicture}
+\caption{Funcionamiento general del sistema}
+\end{figure}
+
+\begin{enumerate}
+  \item El encargado mantiene el Excel del inventario, como siempre.
+  \item Cada 5 minutos el sistema revisa si el Excel cambió y, si cambió, carga los insumos nuevos.
+  \item La página muestra esos insumos en el catálogo, con su stock.
+  \item Los docentes buscan los insumos y los solicitan desde la página. Cuando se confirma una solicitud, el stock baja.
+  \item El encargado administra los insumos desde la página: agrega, edita, elimina y revisa lo que hay que reponer.
+\end{enumerate}
+
+\subsection{Funcionalidades}
+
+La siguiente tabla resume lo que puede hacer cada tipo de usuario. Cada funcionalidad se explica paso a paso en las secciones siguientes.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{10cm}|c|c|}
+\hline
+\rowcolor{gray!15}\textbf{Funcionalidad} & \textbf{Docente} & \textbf{Encargado} \\ \hline
+Iniciar y cerrar sesión & Sí & Sí \\ \hline
+Ver el catálogo de insumos & Sí & Sí \\ \hline
+Buscar por nombre, SKU o estante & Sí & Sí \\ \hline
+Filtrar por tipo de insumo, estado del stock y área & Sí & Sí \\ \hline
+Ordenar los insumos & Sí & Sí \\ \hline
+Ver el detalle de un insumo y solicitarlo & Sí & Sí \\ \hline
+Agregar un insumo nuevo & No & Sí \\ \hline
+Editar un insumo & No & Sí \\ \hline
+Eliminar un insumo & No & Sí \\ \hline
+Ver los insumos por reponer & No & Sí \\ \hline
+Descargar la lista de reposición & No & Sí \\ \hline
+Exportar el stock a Excel & No & Sí \\ \hline
+Cargar insumos desde el Excel del inventario & No & Sí \\ \hline
+\end{tabular}
+\caption{Funcionalidades según el tipo de usuario}
+\end{table}
+
+\newpage
+\section{Ingreso al sistema}
+
+\subsection{Iniciar sesión}
+
+Al abrir la página aparece la pantalla de inicio de sesión. Ninguna parte del sistema se puede ver sin iniciar sesión.
+
+\captura[0.75\textwidth]{01-login.png}{Pantalla de inicio de sesión}
+
+\begin{enumerate}
+  \item En \textbf{RUT o correo institucional} escribir el RUT o el correo. El RUT se puede escribir con o sin puntos y con o sin guion (por ejemplo, \texttt{12.345.678-9} o \texttt{123456789}).
+  \item En \textbf{Contraseña} escribir la contraseña. Con el botón \boton{Mostrar} se puede ver lo que se escribió.
+  \item Apretar \boton{Ingresar}.
+\end{enumerate}
+
+Si los datos son correctos, el sistema abre el catálogo.
+
+\subsection{Si los datos no son correctos}
+
+Si el RUT, el correo o la contraseña están mal, aparece un mensaje en rojo sobre el formulario y se puede volver a intentar.
+
+\captura[0.75\textwidth]{02-login-error.png}{Mensaje cuando los datos no son correctos}
+
+Después de 5 intentos fallidos en un minuto, el sistema bloquea el ingreso por un momento y muestra cuántos segundos hay que esperar. Esto evita que alguien intente adivinar la contraseña.
+
+Si se olvidó la contraseña, hay que pedirle al encargado del pañol que la restablezca.
+
+\subsection{Menú de usuario y cerrar sesión}
+
+Arriba a la derecha está el círculo con la inicial del usuario. Al apretarlo se abre un menú con el nombre, el correo y el rol del usuario, y la opción \boton{Cerrar sesión}.
+
+\captura{04-menu-usuario.png}{Menú de usuario}
+
+Se recomienda cerrar sesión al terminar, sobre todo en computadores compartidos.
+
+\newpage
+\section{Uso del catálogo}
+
+Esta sección sirve tanto para los docentes como para el encargado.
+
+\subsection{Partes de la pantalla}
+
+\captura{03-catalogo-docente.png}{Catálogo de insumos (vista del docente)}
+
+\begin{itemize}
+  \item \textbf{Encabezado:} el logo, el buscador y el menú de usuario.
+  \item \textbf{Filtros (izquierda):} tipo de insumo, estado del stock y áreas del inventario. Al lado de cada opción aparece cuántos insumos hay.
+  \item \textbf{Resultados:} la cantidad de insumos encontrados, el orden y las tarjetas de los insumos.
+\end{itemize}
+
+\subsection{Tarjeta de un insumo}
+
+Cada tarjeta muestra:
+
+\begin{itemize}
+  \item La etiqueta \textbf{Fungible} o \textbf{No fungible}. Un insumo fungible se consume con el uso (por ejemplo, cinta o soldadura); uno no fungible se devuelve después de usarlo. El signo \textbf{?} al lado de ``Tipo de insumo'' explica esta diferencia.
+  \item La letra y el nombre del área (por ejemplo, \textbf{C} Refrigeración).
+  \item El nombre del insumo.
+  \item El estado del stock y las unidades disponibles.
+  \item El botón \boton{Solicitar}. Si el insumo está agotado, el botón aparece en gris y no se puede apretar.
+\end{itemize}
+
+Al apretar la imagen de la tarjeta, la imagen se abre en grande.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{3cm}|p{3.4cm}|p{7.6cm}|}
+\hline
+\rowcolor{gray!15}\textbf{Estado} & \textbf{Unidades} & \textbf{Significado} \\ \hline
+\textcolor{green!50!black}{\textbf{Disponible}} & 4 o más & Hay stock suficiente. \\ \hline
+\textcolor{orange!90!black}{\textbf{Poco stock}} & de 1 a 3 & Quedan pocas unidades. \\ \hline
+\textcolor{red!70!black}{\textbf{Agotado}} & 0 & No se puede solicitar por ahora. \\ \hline
+\end{tabular}
+\caption{Estados del stock}
+\end{table}
+
+\subsection{Buscar insumos}
+
+En el buscador del encabezado se puede escribir el nombre del insumo, su SKU (por ejemplo, \texttt{Pañol-0012}) o el estante (por ejemplo, \texttt{Estante A1}). Los resultados cambian mientras se escribe, sin apretar ningún botón. Con la \textbf{X} del buscador se borra la búsqueda.
+
+\captura{05-busqueda.png}{Resultados de una búsqueda}
+
+\subsection{Filtrar insumos}
+
+\begin{itemize}
+  \item \textbf{Tipo de insumo:} todos, fungibles o no fungibles.
+  \item \textbf{Estado del stock:} todos, disponibles, poco stock o agotados.
+  \item \textbf{Áreas del inventario:} se pueden marcar una o varias áreas (Electrónica, Electricidad y Automatización, Refrigeración, Misceláneos, Maletas y Maquinaria, Herramientas Eléctricas, Construcción, Topografía y EPP).
+\end{itemize}
+
+Los filtros se pueden combinar con la búsqueda. Para quitarlos todos de una vez está el botón \boton{Limpiar filtros}, que aparece arriba de los filtros cuando hay alguno activo. Cada sección de filtros se puede minimizar con la flecha de la derecha. En el celular los filtros aparecen plegados, para que se vean primero los insumos.
+
+\subsection{Ordenar y ver más insumos}
+
+Con \textbf{Ordenar por} los insumos se pueden ordenar por \textbf{Nombre (A - Z)}, \textbf{Mayor Stock} o \textbf{Menor Stock}.
+
+El catálogo muestra 24 insumos a la vez. Al final de la lista está el botón \boton{Cargar más artículos}, que muestra los siguientes.
+
+\subsection{Ver el detalle y solicitar un insumo}
+
+Al apretar \boton{Solicitar} en una tarjeta se abre la página del insumo, con su nombre, si es fungible o no y las unidades disponibles.
+
+\captura{06-detalle-insumo.png}{Página de detalle de un insumo}
+
+\begin{enumerate}
+  \item Elegir la cantidad con los botones \boton{$-$} y \boton{+}. No se puede elegir más que las unidades disponibles.
+  \item Apretar el botón rojo para agregar el insumo a la solicitud.
+\end{enumerate}
+
+Si el insumo está agotado, el botón aparece en gris con el texto \textbf{Insumo no disponible}. Con \boton{Volver al catálogo} se vuelve a la lista sin solicitar nada.
+
+La confirmación final de la solicitud se hace en el carro, que es parte del módulo de mi compañero. Cuando la solicitud se confirma, el stock del insumo baja automáticamente en el catálogo.
+
+\subsection{Actualización automática}
+
+No es necesario recargar la página para ver los cambios. El catálogo se actualiza solo cada 10 minutos, así aparecen los insumos nuevos que el encargado agregó al Excel o a la página.
+
+\newpage
+\section{Funciones del encargado}
+
+\subsection{Vista del encargado}
+
+El encargado ve el mismo catálogo, pero con opciones adicionales:
+
+\captura{08-catalogo-encargado.png}{Catálogo con las opciones del encargado}
+
+\begin{itemize}
+  \item El botón \boton{Nuevo insumo} en el encabezado.
+  \item El aviso amarillo con los insumos agotados y con poco stock.
+  \item El botón \boton{Exportar stock}, al lado de ``Ordenar por''.
+  \item En cada tarjeta, un botón con un \textbf{lápiz} para editar el insumo y otro con un \textbf{basurero} para eliminarlo.
+  \item En los filtros de estado del stock, la opción \textbf{Por reponer}.
+\end{itemize}
+
+\subsection{Agregar un insumo}
+
+\begin{enumerate}
+  \item Apretar \boton{Nuevo insumo} en el encabezado.
+  \item Completar el formulario:
+  \begin{itemize}
+    \item \textbf{Nombre del insumo}.
+    \item \textbf{SKU:} código único, el mismo que se usa en el Excel. No puede repetirse.
+    \item \textbf{Estante:} código del estante, por ejemplo \texttt{A1}, \texttt{B3} o \texttt{HP}. Debe empezar con una letra de la A a la H. La letra define el área del insumo. Si se deja vacío, el insumo queda en \textbf{Estante General}.
+    \item \textbf{Stock:} unidades disponibles.
+    \item \textbf{Es fungible:} marcar si el insumo se consume con el uso.
+  \end{itemize}
+  \item Apretar \boton{Agregar insumo}. El insumo aparece de inmediato en el catálogo.
+\end{enumerate}
+
+\captura[0.85\textwidth]{10-nuevo-insumo.png}{Formulario para agregar un insumo}
+
+Si falta un dato o hay un error (por ejemplo, un SKU repetido), el formulario lo marca en rojo debajo del campo.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{1.4cm}|p{12.6cm}|}
+\hline
+\rowcolor{gray!15}\textbf{Letra} & \textbf{Área} \\ \hline
+A & Electrónica \\ \hline
+B & Electricidad y Automatización \\ \hline
+C & Refrigeración \\ \hline
+D & Misceláneos \\ \hline
+E & Maletas y Maquinaria \\ \hline
+F & Herramientas Eléctricas \\ \hline
+G & Construcción \\ \hline
+H & Topografía y EPP \\ \hline
+\end{tabular}
+\caption{Áreas según la letra del estante}
+\end{table}
+
+\subsection{Editar un insumo}
+
+\begin{enumerate}
+  \item En la tarjeta del insumo, apretar el botón con el \textbf{lápiz}.
+  \item Cambiar los datos necesarios.
+  \item Apretar \boton{Guardar cambios}. Con \boton{Cancelar} se vuelve sin guardar.
+\end{enumerate}
+
+\captura[0.85\textwidth]{11-editar-insumo.png}{Formulario para editar un insumo}
+
+Los cambios hechos en la página no se pierden cuando el sistema revisa el Excel, a menos que esa misma fila se cambie después en el Excel.
+
+\subsection{Eliminar un insumo}
+
+Hay dos formas de eliminar un insumo:
+
+\begin{itemize}
+  \item Apretar el botón con el \textbf{basurero} en la tarjeta del insumo.
+  \item Abrir el formulario de edición y apretar \boton{Eliminar} en la parte de abajo.
+\end{itemize}
+
+En ambos casos el sistema pide confirmar antes de borrar. El insumo eliminado deja de aparecer en el catálogo y no se vuelve a cargar desde el Excel, aunque siga en el archivo. Si más adelante se agrega un insumo nuevo con el mismo SKU, se recupera el insumo eliminado con los datos nuevos.
+
+\subsection{Insumos por reponer}
+
+Arriba de los insumos aparece un aviso amarillo con la cantidad de insumos agotados y con poco stock (3 unidades o menos).
+
+\begin{itemize}
+  \item \boton{Ver por reponer} muestra en el catálogo solo esos insumos, ordenados de menor a mayor stock.
+  \item \boton{Descargar lista} descarga un Excel solo con los insumos que hay que reponer.
+\end{itemize}
+
+\captura{09-por-reponer.png}{Catálogo filtrado con los insumos por reponer}
+
+\subsection{Exportar el stock}
+
+El botón \boton{Exportar stock} descarga un Excel con el stock actual de todos los insumos. El archivo se llama \texttt{stock-panol-} seguido de la fecha (por ejemplo, \texttt{stock-panol-2026-11-30.xlsx}). La lista de reposición se descarga como \texttt{reposicion-panol-} con la fecha.
+
+El Excel tiene las columnas Espacio Físico, Ítem Específico, Cantidad, Valor, SKU, Fungible, Área y Estado. En la columna Estado, los agotados aparecen en rojo y los con poco stock en amarillo. La primera fila queda fija y tiene filtros para ordenar los datos en Excel.
+
+\subsection{Agregar insumos desde el Excel del inventario}
+
+Los insumos también se pueden agregar o modificar directamente en el Excel del inventario:
+
+\begin{enumerate}
+  \item Abrir el Excel del inventario y agregar una fila por cada insumo nuevo, completando Espacio Físico, Ítem Específico, Cantidad y SKU (y Fungible si se usa).
+  \item Guardar el archivo.
+  \item El sistema revisa el Excel cada 5 minutos y carga los cambios. El catálogo los muestra en su siguiente actualización.
+\end{enumerate}
+
+Hay que tener en cuenta que:
+
+\begin{itemize}
+  \item La cantidad del Excel solo se usa para los insumos nuevos. El stock de los insumos que ya existen no se reemplaza, porque va bajando con las solicitudes. Para corregir el stock de un insumo existente se usa el botón de editar.
+  \item Las filas sin SKU o sin nombre, y los SKU repetidos, no se cargan.
+  \item Los insumos eliminados desde la página no vuelven a aparecer.
+\end{itemize}
+
+\newpage
+\section{Flujos de uso}
+
+Un flujo de uso muestra los pasos que sigue un usuario para cumplir una tarea completa en el sistema. En los diagramas, los rectángulos son pasos y los rombos son preguntas con dos caminos posibles.
+
+\subsection{Solicitar un insumo}
+
+Es el flujo principal del docente, aunque el encargado también lo puede hacer. Va desde que se entra a la página hasta que el stock del insumo baja.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.5cm]
+  \node[borde] (i) {Inicio};
+  \node[paso, below=of i] (a) {Iniciar sesión con RUT o correo y contraseña};
+  \node[decision, below=of a] (d1) {¿Datos correctos?};
+  \node[paso, right=1.2cm of d1] (e1) {Aparece un mensaje de error en rojo};
+  \node[paso, below=of d1] (b) {Buscar o filtrar el insumo en el catálogo};
+  \node[decision, below=of b] (d2) {¿Hay stock?};
+  \node[paso, right=1.2cm of d2] (e2) {Buscar otro insumo o esperar a que se reponga};
+  \node[paso, below=of d2] (c) {Apretar \textbf{Solicitar} en la tarjeta};
+  \node[paso, below=of c] (f) {Elegir la cantidad y agregar el insumo a la solicitud};
+  \node[paso, below=of f] (g) {Confirmar la solicitud en el carro};
+  \node[paso, below=of g] (h) {El stock del insumo baja en el catálogo};
+  \node[borde, below=of h] (fin) {Fin};
+  \draw[flecha] (i) -- (a);
+  \draw[flecha] (a) -- (d1);
+  \draw[flecha] (d1) -- node[above, etiqueta] {No} (e1);
+  \draw[flecha] (e1) |- (a);
+  \draw[flecha] (d1) -- node[right, etiqueta] {Sí} (b);
+  \draw[flecha] (b) -- (d2);
+  \draw[flecha] (d2) -- node[above, etiqueta] {No} (e2);
+  \draw[flecha] (e2) |- (b);
+  \draw[flecha] (d2) -- node[right, etiqueta] {Sí} (c);
+  \draw[flecha] (c) -- (f);
+  \draw[flecha] (f) -- (g);
+  \draw[flecha] (g) -- (h);
+  \draw[flecha] (h) -- (fin);
+\end{tikzpicture}
+\caption{Flujo para solicitar un insumo}
+\end{figure}
+
+\subsection{Agregar un insumo}
+
+El encargado puede agregar un insumo de dos formas: desde la página, donde aparece de inmediato, o desde el Excel del inventario, donde aparece después de la revisión automática.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.5cm]
+  \node[borde] (i) at (0,0) {Inicio};
+  \node[decision] (d) at (0,-1.9) {¿Dónde se agrega?};
+  \node[paso] (p1) at (-3.7,-3.9) {Apretar \textbf{Nuevo insumo} en el encabezado};
+  \node[paso, below=of p1] (p2) {Completar nombre, SKU, estante, stock y si es fungible};
+  \node[decision, below=of p2] (dv) {¿Datos válidos?};
+  \node[paso, below=of dv] (p3) {El insumo aparece de inmediato en el catálogo};
+  \node[paso] (x1) at (3.7,-3.9) {Agregar una fila en el Excel con nombre, SKU y cantidad};
+  \node[paso, below=of x1] (x2) {Guardar el archivo};
+  \node[paso, below=of x2] (x3) {El sistema revisa el Excel cada 5 minutos};
+  \node[paso, below=of x3] (x4) {El insumo aparece en el catálogo en su siguiente actualización};
+  \node[borde, below=1cm of p3, xshift=3.7cm] (fin) {Fin};
+  \draw[flecha] (i) -- (d);
+  \draw[flecha] (d.west) -| node[above, pos=0.25, etiqueta] {Página} (p1.north);
+  \draw[flecha] (d.east) -| node[above, pos=0.25, etiqueta] {Excel} (x1.north);
+  \draw[flecha] (p1) -- (p2);
+  \draw[flecha] (p2) -- (dv);
+  \draw[flecha] (dv.west) -- node[above, etiqueta] {No} ++(-0.9,0) |- (p2.west);
+  \draw[flecha] (dv) -- node[right, etiqueta] {Sí} (p3);
+  \draw[flecha] (x1) -- (x2);
+  \draw[flecha] (x2) -- (x3);
+  \draw[flecha] (x3) -- (x4);
+  \draw[flecha] (p3.south) |- (fin.west);
+  \draw[flecha] (x4.south) |- (fin.east);
+\end{tikzpicture}
+\caption{Flujo para agregar un insumo}
+\end{figure}
+
+Si los datos no son válidos (por ejemplo, falta el nombre o el SKU ya existe), el formulario marca el error en rojo y se corrige antes de volver a guardar.
+
+\subsection{Reponer el stock}
+
+Este flujo es del encargado. Sirve para saber qué insumos faltan y dejar el stock al día después de reponerlos.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.5cm]
+  \node[borde] (i) {Inicio};
+  \node[paso, below=of i] (a) {Revisar el aviso amarillo con los insumos agotados y con poco stock};
+  \node[paso, below=of a] (b) {Apretar \textbf{Ver por reponer} para ver solo esos insumos};
+  \node[paso, below=of b] (c) {Apretar \textbf{Descargar lista} para tener el Excel de reposición};
+  \node[paso, below=of c] (d) {Conseguir los insumos que faltan};
+  \node[paso, below=of d] (e) {Editar cada insumo con el lápiz y actualizar el stock};
+  \node[paso, below=of e] (f) {Apretar \textbf{Guardar cambios}};
+  \node[paso, below=of f] (g) {El insumo deja de aparecer en el aviso};
+  \node[borde, below=of g] (fin) {Fin};
+  \draw[flecha] (i) -- (a);
+  \draw[flecha] (a) -- (b);
+  \draw[flecha] (b) -- (c);
+  \draw[flecha] (c) -- (d);
+  \draw[flecha] (d) -- (e);
+  \draw[flecha] (e) -- (f);
+  \draw[flecha] (f) -- (g);
+  \draw[flecha] (g) -- (fin);
+\end{tikzpicture}
+\caption{Flujo para reponer el stock}
+\end{figure}
+
+\newpage
+\section{Página sin permiso}
+
+Si un docente intenta entrar a una página que es solo del encargado (por ejemplo, escribiendo la dirección del formulario de nuevo insumo), aparece esta página. Con \boton{Volver al catálogo} se regresa al inicio.
+
+\captura[0.75\textwidth]{07-sin-permiso.png}{Página de sin permiso}
+
+\section{Preguntas frecuentes}
+
+\begin{longtable}{|p{5.2cm}|p{9cm}|}
+\hline
+\rowcolor{gray!15}\textbf{Pregunta} & \textbf{Respuesta} \\ \hline
+\endhead
+No puedo entrar al sistema. & Revisar el RUT o correo y la contraseña. Si aparece ``Demasiados intentos'', esperar un minuto. Si se olvidó la contraseña, pedirle al encargado que la restablezca. \\ \hline
+No encuentro un insumo. & Revisar que no haya filtros activos (botón \boton{Limpiar filtros}) y buscar por el SKU o por el estante. \\ \hline
+Agregué un insumo al Excel y no aparece. & El sistema revisa el Excel cada 5 minutos y el catálogo se actualiza cada 10. Se puede recargar la página para verlo antes. Revisar también que la fila tenga SKU y nombre. \\ \hline
+No me aparecen los botones de editar o exportar. & Esas opciones son solo para el encargado. \\ \hline
+El botón para solicitar está en gris. & El insumo está agotado o ya se eligieron todas las unidades disponibles. \\ \hline
+Cambié el stock en el Excel y en la página no cambió. & El stock de los insumos que ya existen se corrige desde la página, con el botón de editar. \\ \hline
+\caption{Preguntas frecuentes}
+\end{longtable}
+
+\end{document}

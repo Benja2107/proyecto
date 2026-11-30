@@ -1,0 +1,686 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[scaled=0.95]{helvet}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage[margin=2.5cm,top=4.2cm,headheight=2.2cm,headsep=0.6cm]{geometry}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{babel,shapes.geometric,arrows.meta,positioning,fit,calc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+
+% logo arriba de cada pagina
+\newcommand{\logoit}{\IfFileExists{logo_IT_talcahuano-01.png}{\includegraphics[height=2cm]{logo_IT_talcahuano-01.png}}{}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\logoit}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[L]{\logoit}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{portada}{\fancyhf{}\fancyhead[L]{\logoit}\renewcommand{\headrulewidth}{0pt}}
+
+\definecolor{rojoucsc}{HTML}{D6092C}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  frame=single,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+}
+
+\renewcommand{\arraystretch}{1.25}
+
+% actor de casos de uso
+\newcommand{\actor}[3]{%
+  \begin{scope}[shift={#2}]
+    \draw[thick] (0,0.95) circle (0.22);
+    \draw[thick] (0,0.73) -- (0,0.1);
+    \draw[thick] (-0.38,0.5) -- (0.38,0.5);
+    \draw[thick] (0,0.1) -- (-0.3,-0.4);
+    \draw[thick] (0,0.1) -- (0.3,-0.4);
+    \node[below, align=center, font=\small] at (0,-0.45) {#3};
+    \coordinate (#1) at (0,0.4);
+  \end{scope}}
+
+\begin{document}
+
+% Portada
+\begin{titlepage}
+  \thispagestyle{portada}
+  \sffamily
+  \centering
+  \vspace*{3.5cm}
+  {\fontsize{32}{38}\selectfont\bfseries Automatización del pañol\par}
+  \vspace{0.8cm}
+  {\LARGE Manual de ingeniería\par}
+  \vspace{3cm}
+  {\large\bfseries Universidad Católica de la Santísima Concepción\par}
+  \vspace{0.2cm}
+  {\large Ingeniería de Ejecución en Informática\par}
+  \vspace{2.5cm}
+  {\Large Benjamín Muñoz\par}
+  \vfill
+  {\large \today\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Arquitectura del Sistema}
+
+Este manual cubre la parte del sistema que desarrollé, la automatización del Excel, el catálogo, el inicio de sesión con roles, la gestión de insumos y el control del stock. El carro de solicitudes y las reservas los desarrolló mi compañero de práctica, por lo que no los describo aquí.
+
+El sistema es una aplicación web cliente-servidor construida con Laravel, que sigue el patrón MVC que significa Modelo, Vista, Controlador. El usuario entra desde el navegador, el servidor procesa la petición y responde con la página ya armada. El catálogo es un componente de Livewire, lo que permite filtrar y buscar sin recargar la página completa.
+
+Además de las peticiones de los usuarios, hay un proceso que corre en segundo plano, también el programador de tareas de Laravel ejecuta cada 5 minutos el comando que revisa el Excel del inventario y actualiza la base de datos si hubo cambios.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  caja/.style={draw, rounded corners=3pt, align=center, text width=2.7cm, minimum height=1.2cm, font=\small, fill=white},
+  flecha/.style={-{Stealth[length=2.5mm]}, thick},
+  bd/.style={draw, cylinder, shape border rotate=90, aspect=0.25, align=center, minimum height=1.6cm, minimum width=2.4cm, font=\small, fill=white}
+]
+  \node[caja, fill=gray!10] (nav) at (0,0) {Navegador\\(docente o encargado)};
+  \node[caja] (rutas) at (3.8,0) {Rutas};
+  \node[caja] (ctrl) at (7.6,0) {Controladores\\y componente\\Livewire};
+  \node[caja] (mod) at (11.4,0) {Modelos\\Eloquent};
+  \node[caja] (vis) at (7.6,-2.3) {Vistas Blade\\+ Tailwind CSS};
+  \node[caja] (prog) at (7.6,2.6) {Programador\\de tareas\\(cada 5 min)};
+  \node[caja] (cmd) at (11.4,2.6) {Comando\\insumos:importar};
+  \node[bd] (db) at (15.2,0) {Base de datos\\SQLite};
+  \node[caja, fill=green!8] (xls) at (15.2,2.6) {Inventario\\Excel};
+
+  \node[draw=rojoucsc, dashed, thick, rounded corners=6pt, inner sep=10pt,
+        fit=(rutas)(ctrl)(mod)(vis)(prog)(cmd), label={[font=\small\bfseries, text=rojoucsc]above:Servidor Laravel}] {};
+
+  \draw[flecha] (nav) -- node[above, font=\scriptsize]{petición} (rutas);
+  \draw[flecha] (rutas) -- (ctrl);
+  \draw[flecha] (ctrl) -- (mod);
+  \draw[flecha] (mod) -- (db);
+  \draw[flecha] (ctrl) -- (vis);
+  \draw[flecha] (vis.west) -| node[pos=0.25, below, font=\scriptsize]{HTML} (nav.south);
+  \draw[flecha] (prog) -- (cmd);
+  \draw[flecha] (xls) -- node[above, font=\scriptsize]{lee} (cmd);
+  \draw[flecha] (cmd) -- node[right, font=\scriptsize]{guarda} (mod);
+\end{tikzpicture}}
+\caption{Arquitectura general del sistema}
+\end{figure}
+
+\subsection{Componentes}
+
+\begin{itemize}
+  \item \textbf{Navegador:} Es donde el docente o el encargado usa el sistema.
+  \item \textbf{Rutas:} Reciben cada petición.
+  \item \textbf{Controladores:} \texttt{AuthController} (inicio y cierre de sesión), \texttt{InsumoController} (agregar, editar y eliminar insumos) y \texttt{ExportarStockController} (descarga del stock en Excel).
+  \item \textbf{Componente Livewire:} Muestra los insumos con la búsqueda, los filtros y el orden. Se actualiza solo cada 10 minutos.
+  \item \textbf{Modelos Eloquent:} \texttt{User}, \texttt{insumo} y \texttt{solicitud}, que representan las tablas de la base de datos.
+  \item \textbf{Vistas Blade:} Las páginas HTML, diseñadas con Tailwind CSS.
+  \item \textbf{Comando \texttt{insumos:importar}:} Lee el Excel con PhpSpreadsheet y carga o actualiza los insumos.
+  \item \textbf{Programador de tareas:} Ejecuta el comando anterior cada 5 minutos.
+  \item \textbf{Base de datos:} SQLite que se usa durante el desarrollo.
+\end{itemize}
+
+\subsection{Estructura de carpetas}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|>{\ttfamily}p{5.6cm}|p{8.8cm}|}
+\hline
+\rowcolor{gray!15}\normalfont\textbf{Carpeta o archivo} & \textbf{Contenido} \\ \hline
+app/Console/Commands/ & Comandos: importar insumos, crear usuarios y exportar la base de datos a .sql. \\ \hline
+app/Http/Controllers/ & Controladores del inicio de sesión, los insumos y la exportación del stock. \\ \hline
+app/Livewire/Catalogo.php & Componente del catálogo (búsqueda, filtros y orden). \\ \hline
+app/Models/ & Modelos \texttt{User}, \texttt{Insumo} y \texttt{Solicitud}. \\ \hline
+config/inventario.php & Ubicación del Excel del inventario. \\ \hline
+database/migrations/ & Estructura de las tablas. \\ \hline
+database/panol\_ucsc.sql & Base de datos exportada para MySQL. \\ \hline
+resources/views/ & Vistas Blade (login, catálogo, detalle, formulario, error 403). \\ \hline
+routes/web.php & Rutas de la página y sus permisos. \\ \hline
+routes/console.php & Tarea programada que revisa el Excel cada 5 minutos. \\ \hline
+\end{tabular}
+\caption{Carpetas principales del proyecto}
+\end{table}
+
+\newpage
+\section{Stack Tecnológico y Entorno}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{3.4cm}|p{2.4cm}|p{8.4cm}|}
+\hline
+\rowcolor{gray!15}\textbf{Tecnología} & \textbf{Versión} & \textbf{Uso en el proyecto} \\ \hline
+PHP & 8.2 & Lenguaje del servidor (incluido en XAMPP). \\ \hline
+Laravel & 12 & Framework principal: rutas, controladores, modelos, migraciones, sesiones y tareas programadas. \\ \hline
+Livewire & 4 & Catálogo dinámico: búsqueda, filtros y actualización automática sin recargar. \\ \hline
+Alpine.js & incluido en Livewire & Interacciones pequeñas: menú del usuario, filtros plegables, ventana de la imagen. \\ \hline
+Tailwind CSS & CDN & Diseño de todas las páginas. \\ \hline
+PhpSpreadsheet & 5 & Lectura del Excel del inventario y creación del Excel del stock. \\ \hline
+SQLite & 3 & Base de datos del proyecto. \\ \hline
+MySQL / MariaDB & --- & Destino del archivo \texttt{.sql} exportado (phpMyAdmin). \\ \hline
+Composer & 2 & Instalación de las dependencias de PHP. \\ \hline
+XAMPP & 8.2 & Entorno local con PHP en Windows. \\ \hline
+Visual Studio Code & --- & Editor de código. \\ \hline
+Git y GitHub & --- & Control de versiones y repositorio público del proyecto. \\ \hline
+\end{tabular}
+\caption{Tecnologías utilizadas}
+\end{table}
+
+\subsection{Entorno de desarrollo}
+
+\begin{itemize}
+  \item Sistema operativo: Windows 11.
+  \item Servidor local: \texttt{php artisan serve} en \texttt{http://127.0.0.1:8000}.
+  \item Tarea programada: \texttt{php artisan schedule:work}, que debe quedar abierta para que la revisión del Excel funcione.
+  \item Navegadores de prueba: Microsoft Edge y Google Chrome, en computador y celular.
+  \item Se necesita conexión a internet, porque Tailwind CSS y las fuentes se cargan desde internet.
+\end{itemize}
+
+\newpage
+\section{Diseño de Bases de Datos}
+
+La base de datos de mi parte del sistema tiene tres tablas: \texttt{users} (usuarios), \texttt{insumos} y \texttt{solicitudes}. Laravel crea además otras tablas internas para su funcionamiento (\texttt{sessions}, \texttt{cache}, \texttt{jobs}, \texttt{password\_reset\_tokens}), que no forman parte del modelo del negocio.
+
+\subsection{MER (Modelo Entidad-Relación)}
+
+Un usuario puede solicitar muchos insumos y un insumo puede ser solicitado por muchos usuarios, por lo que la relación es de muchos a muchos. Cada solicitud guarda la cantidad pedida y la fecha. El rol del usuario indica si es encargado o docente.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  entidad/.style={draw, thick, minimum width=2.6cm, minimum height=1.1cm, font=\bfseries},
+  relacion/.style={draw, thick, diamond, aspect=2, inner sep=2pt, font=\bfseries},
+  atributo/.style={draw, ellipse, minimum width=1.7cm, minimum height=0.8cm, inner sep=1pt, font=\small}
+]
+  \node[entidad] (usuario) at (0,0) {Usuario};
+  \node[relacion] (solicita) at (5.5,0) {Solicita};
+  \node[entidad] (insumo) at (11,0) {Insumo};
+
+  % atributos de usuario
+  \node[atributo] (u1) at (-2.0,2.0) {\underline{id}};
+  \node[atributo] (u2) at (0.4,2.3) {nombre};
+  \node[atributo] (u3) at (-3.4,0) {contraseña};
+  \node[atributo] (u4) at (-2.2,-2.0) {rut};
+  \node[atributo] (u5) at (0,-2.4) {correo};
+  \node[atributo] (u6) at (2.2,-2.0) {rol};
+  \foreach \atr in {u1,u2,u3,u4,u5,u6} \draw (usuario) -- (\atr);
+
+  % atributos de la relacion
+  \node[atributo] (s1) at (4.4,2.0) {cantidad};
+  \node[atributo] (s2) at (6.6,2.0) {fecha};
+  \draw (solicita) -- (s1);
+  \draw (solicita) -- (s2);
+
+  % atributos de insumo
+  \node[atributo] (i1) at (8.6,2.1) {\underline{id}};
+  \node[atributo] (i2) at (10.6,2.5) {sku};
+  \node[atributo] (i3) at (12.7,2.2) {nombre};
+  \node[atributo] (i4) at (14.4,0.9) {estante};
+  \node[atributo] (i5) at (14.4,-0.6) {área};
+  \node[atributo] (i6) at (13.0,-2.2) {stock};
+  \node[atributo] (i7) at (10.8,-2.5) {fungible};
+  \node[atributo] (i8) at (8.6,-2.1) {valor};
+  \foreach \atr in {i1,i2,i3,i4,i5,i6,i7,i8} \draw (insumo) -- (\atr);
+
+  \draw[thick] (usuario) -- node[above, font=\bfseries]{N} (solicita);
+  \draw[thick] (solicita) -- node[above, font=\bfseries]{M} (insumo);
+\end{tikzpicture}}
+\caption{Modelo Entidad-Relación}
+\end{figure}
+
+\subsection{MR (Modelo Relacional)}
+
+Al pasar el MER a tablas, la relación de muchos a muchos se convierte en la tabla \texttt{solicitudes}, que guarda las claves foráneas del usuario y del insumo. Las claves primarias están subrayadas y las claves foráneas en cursiva.
+
+\begin{itemize}[leftmargin=1cm]
+  \item \textbf{users}(\underline{id}, name, rut, rol, email, email\_verified\_at, password, remember\_token, created\_at, updated\_at)
+  \item \textbf{insumos}(\underline{id}, sku, area\_codigo, area\_nombre, estante, nombre, stock, fungible, valor, excel\_huella, created\_at, updated\_at, deleted\_at)
+  \item \textbf{solicitudes}(\underline{id}, \textit{insumo\_id}, \textit{user\_id}, cantidad, created\_at, updated\_at)
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  tabla/.style={draw, thick, inner sep=0pt, font=\small, fill=white},
+  flecha/.style={-{Stealth[length=2.5mm]}, thick}
+]
+  \node[tabla] (users) at (0,0) {%
+    \begin{tabular}{l}
+      \multicolumn{1}{c}{\textbf{users}} \\ \hline
+      \underline{id} \\ name \\ rut (único) \\ rol \\ email (único) \\ password \\ remember\_token \\ created\_at \\ updated\_at
+    \end{tabular}};
+  \node[tabla] (sol) at (5.3,0) {%
+    \begin{tabular}{l}
+      \multicolumn{1}{c}{\textbf{solicitudes}} \\ \hline
+      \underline{id} \\ \textit{user\_id} \\ \textit{insumo\_id} \\ cantidad \\ created\_at \\ updated\_at
+    \end{tabular}};
+  \node[tabla] (ins) at (10.6,0) {%
+    \begin{tabular}{l}
+      \multicolumn{1}{c}{\textbf{insumos}} \\ \hline
+      \underline{id} \\ sku (único) \\ area\_codigo \\ area\_nombre \\ estante \\ nombre \\ stock \\ fungible \\ valor \\ excel\_huella \\ created\_at \\ updated\_at \\ deleted\_at
+    \end{tabular}};
+  \draw[flecha] (sol.west) -- node[above, font=\scriptsize]{N : 1} (users.east);
+  \draw[flecha] (sol.east) -- node[above, font=\scriptsize]{N : 1} (ins.west);
+\end{tikzpicture}
+\caption{Modelo Relacional}
+\end{figure}
+
+\subsection{Diccionario de Datos}
+
+Los tipos de datos corresponden a los del archivo \texttt{panol\_ucsc.sql} (MySQL).
+
+\subsubsection*{Tabla users}
+
+\begin{longtable}{|>{\ttfamily}p{3.9cm}|p{2.9cm}|c|c|p{4.3cm}|}
+\hline
+\rowcolor{gray!15}\normalfont\textbf{Campo} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Clave} & \textbf{Descripción} \\ \hline
+\endhead
+id & BIGINT UNSIGNED & No & PK & Identificador del usuario (autoincremental). \\ \hline
+name & VARCHAR(255) & No & & Nombre completo. \\ \hline
+rut & VARCHAR(255) & Sí & Única & RUT sin puntos y con guion (ej. 12345678-9). Permite iniciar sesión con él. \\ \hline
+rol & VARCHAR(255) & No & & \texttt{encargado} o \texttt{docente}. Por defecto \texttt{docente}. \\ \hline
+email & VARCHAR(255) & No & Única & Correo institucional. \\ \hline
+email\_verified\_at & DATETIME & Sí & & Fecha de verificación del correo (no se usa). \\ \hline
+password & VARCHAR(255) & No & & Contraseña cifrada con bcrypt. \\ \hline
+remember\_token & VARCHAR(255) & Sí & & Token interno de Laravel para la sesión. \\ \hline
+created\_at & DATETIME & Sí & & Fecha de creación. \\ \hline
+updated\_at & DATETIME & Sí & & Fecha de la última modificación. \\ \hline
+\caption{Diccionario de datos de la tabla users}
+\end{longtable}
+
+\subsubsection*{Tabla insumos}
+
+\begin{longtable}{|>{\ttfamily}p{3.9cm}|p{2.9cm}|c|c|p{4.3cm}|}
+\hline
+\rowcolor{gray!15}\normalfont\textbf{Campo} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Clave} & \textbf{Descripción} \\ \hline
+\endhead
+id & BIGINT UNSIGNED & No & PK & Identificador del insumo (autoincremental). \\ \hline
+sku & VARCHAR(255) & No & Única & Código del insumo, el mismo del Excel (ej. Pañol-0012). \\ \hline
+area\_codigo & VARCHAR(255) & No & Índice & Letra del área (A a H), sale de la letra del estante. \\ \hline
+area\_nombre & VARCHAR(255) & No & & Nombre del área (ej. Electrónica, Refrigeración). \\ \hline
+estante & VARCHAR(255) & No & & Estante donde está guardado (ej. Estante A1) o Estante General. \\ \hline
+nombre & VARCHAR(255) & No & & Nombre del insumo. \\ \hline
+stock & INT & No & & Unidades disponibles. Por defecto 0. Baja con cada solicitud. \\ \hline
+fungible & TINYINT(1) & No & & 1 si se consume con el uso, 0 si se devuelve. \\ \hline
+valor & VARCHAR(255) & Sí & & Valor del insumo. Siempre 0, porque en el pañol no se cobra. \\ \hline
+excel\_huella & VARCHAR(255) & Sí & & Huella (md5) de la fila del Excel, para saber si cambió. \\ \hline
+created\_at & DATETIME & Sí & & Fecha de creación. \\ \hline
+updated\_at & DATETIME & Sí & & Fecha de la última modificación. \\ \hline
+deleted\_at & DATETIME & Sí & & Fecha en que el encargado lo eliminó. Si tiene fecha, no aparece en el catálogo ni se vuelve a importar. \\ \hline
+\caption{Diccionario de datos de la tabla insumos}
+\end{longtable}
+
+\subsubsection*{Tabla solicitudes}
+
+\begin{longtable}{|>{\ttfamily}p{3.9cm}|p{2.9cm}|c|c|p{4.3cm}|}
+\hline
+\rowcolor{gray!15}\normalfont\textbf{Campo} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Clave} & \textbf{Descripción} \\ \hline
+\endhead
+id & BIGINT UNSIGNED & No & PK & Identificador de la solicitud. \\ \hline
+insumo\_id & BIGINT UNSIGNED & Sí & FK & Insumo solicitado (referencia a \texttt{insumos.id}). \\ \hline
+user\_id & BIGINT UNSIGNED & Sí & FK & Docente que hizo la solicitud (referencia a \texttt{users.id}). \\ \hline
+cantidad & INT & No & & Unidades solicitadas. \\ \hline
+created\_at & DATETIME & Sí & & Fecha y hora de la solicitud. \\ \hline
+updated\_at & DATETIME & Sí & & Fecha de la última modificación. \\ \hline
+\caption{Diccionario de datos de la tabla solicitudes}
+\end{longtable}
+
+\newpage
+\section{Ingeniería de Requisitos}
+
+\subsection{RF (Requisitos Funcionales)}
+
+\begin{longtable}{|p{1.2cm}|p{3.8cm}|p{7cm}|p{1.8cm}|}
+\hline
+\rowcolor{gray!15}\textbf{ID} & \textbf{Requisito} & \textbf{Descripción} & \textbf{Prioridad} \\ \hline
+\endhead
+RF01 & Iniciar sesión & El usuario entra con su RUT o correo institucional y su contraseña. El RUT se acepta con o sin puntos y con o sin guion. & Alta \\ \hline
+RF02 & Cerrar sesión & El usuario puede cerrar su sesión desde el menú de usuario. & Alta \\ \hline
+RF03 & Roles de usuario & El sistema distingue entre encargado y docente, y muestra a cada uno solo las opciones que le corresponden. & Alta \\ \hline
+RF04 & Ver catálogo & Se muestran los insumos con su nombre, área, tipo (fungible o no), estado del stock y unidades disponibles. & Alta \\ \hline
+RF05 & Buscar insumos & Se puede buscar por nombre, SKU o estante. & Alta \\ \hline
+RF06 & Filtrar insumos & Se puede filtrar por tipo de insumo, estado del stock y área del inventario, y limpiar los filtros con un botón. & Media \\ \hline
+RF07 & Ordenar insumos & Los resultados se pueden ordenar por nombre, mayor stock o menor stock. & Media \\ \hline
+RF08 & Ver detalle del insumo & Al apretar Solicitar se abre la página del insumo con sus datos y un selector de cantidad que no permite superar el stock. & Alta \\ \hline
+RF09 & Registrar solicitudes & Cada solicitud queda guardada con el docente, el insumo y la cantidad, y el stock del insumo baja. & Alta \\ \hline
+RF10 & Importar desde Excel & Cada 5 minutos el sistema revisa el Excel del inventario y, si cambió, crea los insumos nuevos y actualiza los que cambiaron. & Alta \\ \hline
+RF11 & Actualizar el catálogo & El catálogo abierto se actualiza solo cada 10 minutos, sin recargar la página. & Media \\ \hline
+RF12 & Agregar insumo & El encargado agrega insumos con nombre, SKU, estante, stock y si es fungible. El área se asigna sola según el estante. & Alta \\ \hline
+RF13 & Editar insumo & El encargado edita los datos de un insumo desde el botón con el lápiz. & Alta \\ \hline
+RF14 & Eliminar insumo & El encargado elimina un insumo con confirmación. El insumo eliminado no se vuelve a crear desde el Excel. & Alta \\ \hline
+RF15 & Respetar cambios de la web & Si el encargado editó un insumo, la importación no lo pisa mientras esa fila no cambie en el Excel. & Alta \\ \hline
+RF16 & Exportar stock & El encargado descarga en Excel el stock actual de todos los insumos. & Media \\ \hline
+RF17 & Insumos por reponer & El encargado ve un aviso con los insumos agotados o con poco stock (3 o menos), puede filtrarlos y descargar la lista de reposición. & Media \\ \hline
+RF18 & Crear cuentas & Las cuentas de encargado y docente se crean con el comando \texttt{usuarios:crear}. & Media \\ \hline
+\caption{Requisitos funcionales}
+\end{longtable}
+
+\subsection{RNF (Requisitos No Funcionales)}
+
+\begin{longtable}{|p{1.4cm}|p{3.2cm}|p{9.6cm}|}
+\hline
+\rowcolor{gray!15}\textbf{ID} & \textbf{Tipo} & \textbf{Descripción} \\ \hline
+\endhead
+RNF01 & Seguridad & Las contraseñas se guardan cifradas con bcrypt. Después de 5 intentos fallidos en un minuto se bloquea el inicio de sesión por un momento. Todos los formularios tienen protección CSRF. \\ \hline
+RNF02 & Seguridad & Ninguna página se puede ver sin iniciar sesión, y las páginas de administración solo las puede abrir el encargado. Si un docente intenta entrar, ve la página de ``sin permiso''. \\ \hline
+RNF03 & Usabilidad & La interfaz está en español, con los colores de la UCSC y mensajes claros cuando hay errores. \\ \hline
+RNF04 & Diseño adaptable & El sistema se ve bien en computador y en celular. En celular los filtros quedan plegados. \\ \hline
+RNF05 & Rendimiento & El catálogo muestra 24 insumos a la vez y carga más con un botón. El Excel solo se vuelve a importar si el archivo cambió. \\ \hline
+RNF06 & Integridad & La importación se hace dentro de una transacción. El stock nunca queda negativo al registrar una solicitud. \\ \hline
+RNF07 & Mantenibilidad & El código sigue la estructura de Laravel (MVC), las tablas se crean con migraciones y el proyecto está en GitHub. \\ \hline
+RNF08 & Portabilidad & La base de datos se puede exportar a un archivo \texttt{.sql} para MySQL. El sistema funciona en Windows con XAMPP. \\ \hline
+RNF09 & Compatibilidad & Funciona en navegadores actuales (Chrome, Edge y Firefox). Se necesita conexión a internet para cargar los estilos. \\ \hline
+\caption{Requisitos no funcionales}
+\end{longtable}
+
+\newpage
+\section{Diseño de la Solución (Modelamiento)}
+
+\subsection{Diagrama de Casos de Uso}
+
+El sistema tiene tres actores. El \textbf{docente} ve el catálogo y solicita insumos. El \textbf{encargado} puede hacer todo lo del docente y además administra los insumos y el stock. El \textbf{programador de tareas} es el proceso que revisa el Excel cada 5 minutos.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  cu/.style={draw, ellipse, align=center, minimum width=3.6cm, minimum height=0.95cm, font=\small, inner sep=1pt},
+  linea/.style={thick}
+]
+  \draw[thick, rounded corners=4pt] (2.4,4.4) rectangle (12.6,-7.9);
+  \node[font=\bfseries] at (7.5,4.0) {Sistema del pañol};
+
+  \node[cu] (c1) at (5.4,3.2) {Iniciar sesión};
+  \node[cu] (c2) at (5.4,1.9) {Cerrar sesión};
+  \node[cu] (c3) at (5.4,0.6) {Ver catálogo};
+  \node[cu] (c4) at (9.6,0.6) {Buscar y filtrar\\insumos};
+  \node[cu] (c5) at (5.4,-0.7) {Solicitar insumo};
+  \node[cu] (c6) at (9.6,-0.7) {Ver detalle\\del insumo};
+
+  \node[cu] (c7) at (5.4,-2.3) {Agregar insumo};
+  \node[cu] (c8) at (5.4,-3.5) {Editar insumo};
+  \node[cu] (c9) at (5.4,-4.7) {Eliminar insumo};
+  \node[cu] (c10) at (5.4,-5.9) {Exportar stock};
+  \node[cu] (c11) at (5.4,-7.1) {Ver insumos\\por reponer};
+  \node[cu] (c12) at (9.6,-4.7) {Importar insumos\\desde el Excel};
+
+  \actor{doc}{(0,1.0)}{Docente}
+  \actor{enc}{(0,-5.1)}{Encargado}
+  \actor{prog}{(14.6,-5.1)}{Programador\\de tareas}
+
+  \foreach \caso in {c1,c2,c3,c5} \draw[linea] (doc) -- (\caso);
+  \foreach \caso in {c7,c8,c9,c10,c11} \draw[linea] (enc) -- (\caso);
+  \draw[linea] (prog) -- (c12);
+
+  \draw[thick, -{Triangle[open, length=3mm]}] (0,-3.85) -- (0,-0.05);
+
+  \draw[dashed, -{Stealth}] (c5) -- node[above, font=\scriptsize]{\guillemotleft include\guillemotright} (c6);
+  \draw[dashed, -{Stealth}] (c4) -- node[above, font=\scriptsize]{\guillemotleft extend\guillemotright} (c3);
+\end{tikzpicture}}
+\caption{Diagrama de casos de uso}
+\end{figure}
+
+\subsubsection*{Descripción de los casos de uso principales}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{3.4cm}|p{10.8cm}|}
+\hline
+\rowcolor{gray!15}\multicolumn{2}{|l|}{\textbf{CU01: Iniciar sesión}} \\ \hline
+Actor & Docente o encargado. \\ \hline
+Precondición & El usuario tiene una cuenta creada. \\ \hline
+Flujo principal & 1. El usuario abre la página y ve el login. 2. Escribe su RUT o correo y su contraseña. 3. Aprieta Ingresar. 4. El sistema valida los datos y lo lleva al catálogo según su rol. \\ \hline
+Flujo alternativo & 3a. Si los datos no son correctos, se muestra un mensaje de error. 3b. Si falla 5 veces en un minuto, debe esperar antes de volver a intentar. \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{3.4cm}|p{10.8cm}|}
+\hline
+\rowcolor{gray!15}\multicolumn{2}{|l|}{\textbf{CU02: Solicitar insumo}} \\ \hline
+Actor & Docente. \\ \hline
+Precondición & El docente inició sesión y el insumo tiene stock. \\ \hline
+Flujo principal & 1. El docente busca el insumo en el catálogo. 2. Aprieta Solicitar en la tarjeta. 3. En la página del insumo elige la cantidad. 4. Confirma la solicitud. 5. El sistema guarda la solicitud y descuenta el stock. \\ \hline
+Flujo alternativo & 3a. Si el insumo está agotado, el botón aparece desactivado. 5a. Si mientras tanto el stock ya no alcanza, se avisa y no se registra la solicitud. \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{3.4cm}|p{10.8cm}|}
+\hline
+\rowcolor{gray!15}\multicolumn{2}{|l|}{\textbf{CU03: Agregar insumo}} \\ \hline
+Actor & Encargado. \\ \hline
+Precondición & El encargado inició sesión. \\ \hline
+Flujo principal & 1. Aprieta Nuevo insumo en el encabezado. 2. Completa nombre, SKU, estante, stock y si es fungible. 3. Aprieta Guardar. 4. El sistema asigna el área según la letra del estante y muestra el insumo en el catálogo. \\ \hline
+Flujo alternativo & 3a. Si el SKU ya existe o el estante no empieza con una letra de la A a la H, se muestra el error en el campo. 4a. Si el SKU es de un insumo eliminado, ese insumo se recupera con los datos nuevos. \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{3.4cm}|p{10.8cm}|}
+\hline
+\rowcolor{gray!15}\multicolumn{2}{|l|}{\textbf{CU04: Importar insumos desde el Excel}} \\ \hline
+Actor & Programador de tareas. \\ \hline
+Precondición & El Excel está en la ruta configurada y la tarea programada está corriendo. \\ \hline
+Flujo principal & 1. Cada 5 minutos se ejecuta el comando de importación. 2. El sistema compara la huella del archivo con la última guardada. 3. Si cambió, lee las filas y crea o actualiza los insumos. 4. Guarda la nueva huella y registra un resumen en el log. \\ \hline
+Flujo alternativo & 2a. Si el archivo no cambió, termina sin hacer nada. 3a. Las filas sin SKU o sin nombre, o con un SKU repetido, se saltan con un aviso. 3b. Los insumos eliminados por el encargado no se vuelven a crear. \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Diagrama de Clases}
+
+En el diagrama están las clases de los modelos y el componente del catálogo. Un usuario puede hacer muchas solicitudes y cada solicitud corresponde a un solo insumo. El componente \texttt{Catalogo} usa la clase \texttt{Insumo} para buscar y filtrar.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  clase/.style={draw, inner sep=0pt, font=\small, fill=white},
+  linea/.style={thick},
+  multi/.style={font=\small, inner sep=3pt}
+]
+  \node[clase] (user) at (0,0) {%
+    \begin{tabular}{l}
+      \multicolumn{1}{c}{\textbf{User}} \\ \hline
+      - id: int \\ - name: string \\ - rut: string \\ - rol: string \\ - email: string \\ - password: string \\ \hline
+      + esEncargado(): bool \\ + normalizarRut(rut): string \\ + solicitudes()
+    \end{tabular}};
+
+  \node[clase] (sol) at (7,0) {%
+    \begin{tabular}{l}
+      \multicolumn{1}{c}{\textbf{Solicitud}} \\ \hline
+      - id: int \\ - user\_id: int \\ - insumo\_id: int \\ - cantidad: int \\ - created\_at: datetime \\ \hline
+      + user() \\ + insumo()
+    \end{tabular}};
+
+  \node[clase] (ins) at (14,0) {%
+    \begin{tabular}{l}
+      \multicolumn{1}{c}{\textbf{Insumo}} \\ \hline
+      - id: int \\ - sku: string \\ - nombre: string \\ - area\_codigo: string \\ - area\_nombre: string \\ - estante: string \\ - stock: int \\ - fungible: bool \\ - valor: string \\ \hline
+      + ubicarEstante(codigo): array \\ + estado(): string \\ + scopeSegunStock(estado)
+    \end{tabular}};
+
+  \node[clase, anchor=north] (cat) at (14,-5.2) {%
+    \begin{tabular}{l}
+      \multicolumn{1}{c}{\textbf{Catalogo}} \\ \hline
+      - buscar: string \\ - filtroFungible: string \\ - filtroStock: string \\ - ordenarPor: string \\ \hline
+      + verPorReponer() \\ + limpiarFiltros() \\ + render()
+    \end{tabular}};
+
+  \draw[linea] (user.east) -- (sol.west);
+  \node[multi, anchor=south west] at (user.east) {1};
+  \node[multi, anchor=south east] at (sol.west) {0..*};
+
+  \draw[linea] (sol.east) -- (ins.west);
+  \node[multi, anchor=south west] at (sol.east) {0..*};
+  \node[multi, anchor=south east] at (ins.west) {1};
+
+  \draw[dashed, -{Stealth[length=2.5mm]}] (cat.north) -- (ins.south);
+\end{tikzpicture}}
+\caption{Diagrama de clases}
+\end{figure}
+
+\newpage
+\section{Guía de Instalación y Despliegue (Manual de Despliegue)}
+
+\subsection{Requisitos}
+
+\begin{itemize}
+  \item Windows 10 u 11 (también funciona en Linux o macOS con PHP 8.2).
+  \item XAMPP con PHP 8.2 o superior.
+  \item Composer 2.
+  \item Git o GitHub Desktop, para descargar el repositorio.
+  \item Conexión a internet.
+  \item En el archivo \texttt{php.ini} de XAMPP deben estar activas (sin el punto y coma al inicio) las extensiones \texttt{pdo\_sqlite}, \texttt{sqlite3}, \texttt{zip}, \texttt{gd}, \texttt{mbstring}, \texttt{fileinfo} y \texttt{openssl}. Para usar MySQL también \texttt{pdo\_mysql}.
+\end{itemize}
+
+\subsection{Instalación local}
+
+\begin{enumerate}
+  \item Descargar el proyecto desde GitHub y abrir una terminal en la carpeta del proyecto.
+  \item Instalar las dependencias:
+\begin{lstlisting}
+composer install
+\end{lstlisting}
+  \item Crear el archivo de configuración a partir del ejemplo y generar la clave de la aplicación:
+\begin{lstlisting}
+copy .env.example .env
+php artisan key:generate
+\end{lstlisting}
+  \item Crear la base de datos SQLite y sus tablas:
+\begin{lstlisting}
+type nul > database\database.sqlite
+php artisan migrate
+\end{lstlisting}
+  \item Crear las cuentas de prueba (encargado y docente):
+\begin{lstlisting}
+php artisan db:seed
+\end{lstlisting}
+  \item Copiar el Excel del inventario en \texttt{storage/app/inventario.xlsx}, o escribir su ubicación en el archivo \texttt{.env} (ver la sección siguiente). Luego cargar los insumos por primera vez:
+\begin{lstlisting}
+php artisan insumos:importar
+\end{lstlisting}
+  \item Levantar el servidor y abrir \texttt{http://127.0.0.1:8000} en el navegador:
+\begin{lstlisting}
+php artisan serve
+\end{lstlisting}
+  \item En otra terminal, dejar corriendo la revisión automática del Excel:
+\begin{lstlisting}
+php artisan schedule:work
+\end{lstlisting}
+\end{enumerate}
+
+\subsection{Configuración del Excel}
+
+La ubicación del Excel se configura en el archivo \texttt{.env} con la variable \texttt{INVENTARIO\_EXCEL}. Puede ser una ruta del proyecto o una ruta completa. Si la ruta tiene espacios o la letra ñ, se escribe entre comillas:
+
+\begin{lstlisting}
+INVENTARIO_EXCEL="C:\Users\usuario\Documents\Inventario.xlsx"
+\end{lstlisting}
+
+Después de cambiar esta variable hay que cerrar y volver a abrir \texttt{php artisan schedule:work}, porque la configuración se lee solo al iniciar.
+
+El Excel debe tener en la primera fila estas columnas (no importan las mayúsculas ni las tildes):
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{3.8cm}|p{2.4cm}|p{7.8cm}|}
+\hline
+\rowcolor{gray!15}\textbf{Columna} & \textbf{Obligatoria} & \textbf{Contenido} \\ \hline
+Espacio Físico & Sí & Ubicación, por ejemplo ``Pañol, Estante A1''. La letra del estante define el área. \\ \hline
+Ítem Específico & Sí & Nombre del insumo. \\ \hline
+Cantidad & Sí & Unidades. Si viene con texto (``5 unidades'') se toma solo el número. \\ \hline
+SKU & Sí & Código único del insumo. \\ \hline
+Fungible & No & ``Sí'' o ``No''. \\ \hline
+\end{tabular}
+\caption{Columnas del Excel del inventario}
+\end{table}
+
+\subsection{Crear cuentas de usuario}
+
+El sistema no tiene registro abierto. Las cuentas se crean desde la terminal; el comando pide la contraseña (mínimo 8 caracteres) dos veces:
+
+\begin{lstlisting}
+php artisan usuarios:crear "Nombre Apellido" correo@ucsc.cl --rut=12345678-9 --rol=docente
+php artisan usuarios:crear "Nombre Apellido" correo@ucsc.cl --rol=encargado
+\end{lstlisting}
+
+\subsection{Usar MySQL en lugar de SQLite}
+
+\begin{enumerate}
+  \item En phpMyAdmin crear una base de datos llamada \texttt{panol\_ucsc} e importar el archivo \texttt{database/panol\_ucsc.sql}.
+  \item En el archivo \texttt{.env} cambiar la conexión:
+\begin{lstlisting}
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=panol_ucsc
+DB_USERNAME=root
+DB_PASSWORD=
+\end{lstlisting}
+  \item Ejecutar \texttt{php artisan config:clear} y levantar el servidor.
+\end{enumerate}
+
+Para volver a generar el \texttt{.sql} con los datos actuales se usa \texttt{php artisan bd:exportar-sql}.
+
+\subsection{Despliegue en un servidor}
+
+\begin{enumerate}
+  \item Instalar el proyecto como en la instalación local, pero sin las dependencias de desarrollo:
+\begin{lstlisting}
+composer install --no-dev --optimize-autoloader
+\end{lstlisting}
+  \item En el archivo \texttt{.env} dejar \texttt{APP\_ENV=production}, \texttt{APP\_DEBUG=false} y \texttt{APP\_URL} con la dirección real del sitio.
+  \item Optimizar la configuración:
+\begin{lstlisting}
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+\end{lstlisting}
+  \item Configurar Apache (por ejemplo, el de XAMPP) para que la raíz del sitio sea la carpeta \texttt{public} del proyecto.
+  \item Programar la revisión del Excel. En Windows, con el Programador de tareas, crear una tarea que se repita cada minuto y ejecute:
+\begin{lstlisting}
+php C:\ruta\del\proyecto\artisan schedule:run
+\end{lstlisting}
+  En Linux, agregar al cron:
+\begin{lstlisting}
+* * * * * cd /ruta/del/proyecto && php artisan schedule:run >> /dev/null 2>&1
+\end{lstlisting}
+  \item Crear las cuentas reales con \texttt{usuarios:crear} y no usar las cuentas de prueba en producción.
+\end{enumerate}
+
+\subsection{Problemas comunes}
+
+\begin{longtable}{|p{5cm}|p{9.2cm}|}
+\hline
+\rowcolor{gray!15}\textbf{Problema} & \textbf{Solución} \\ \hline
+\endhead
+``No encontré el archivo'' al importar & Revisar la ruta de \texttt{INVENTARIO\_EXCEL} en el \texttt{.env} y que esté entre comillas si tiene espacios. \\ \hline
+Los insumos nuevos del Excel no aparecen & Revisar que \texttt{php artisan schedule:work} esté abierto y ver el archivo \texttt{storage/logs/importacion.log}. \\ \hline
+Cambié la ruta del Excel y sigue usando la anterior & Cerrar y volver a abrir \texttt{schedule:work} y ejecutar \texttt{php artisan config:clear}. \\ \hline
+Error de la extensión zip o gd al importar & Activar \texttt{extension=zip} y \texttt{extension=gd} en el \texttt{php.ini} de XAMPP y reiniciar la terminal. \\ \hline
+La página se ve sin estilos & Revisar la conexión a internet, porque Tailwind CSS se carga desde internet. \\ \hline
+``Demasiados intentos'' al iniciar sesión & Esperar un minuto y volver a intentar. \\ \hline
+\caption{Problemas comunes y su solución}
+\end{longtable}
+
+
+\end{document}

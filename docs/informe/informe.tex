@@ -1,0 +1,430 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[scaled=0.95]{helvet}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage[margin=2.5cm,top=4.2cm,headheight=2.2cm,headsep=0.6cm]{geometry}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{array}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{babel,shapes.geometric,arrows.meta,positioning,fit,calc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+
+% logo arriba de cada pagina
+\newcommand{\logoit}{\IfFileExists{logo_IT_talcahuano-01.png}{\includegraphics[height=2cm]{logo_IT_talcahuano-01.png}}{}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\logoit}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[L]{\logoit}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{portada}{\fancyhf{}\fancyhead[L]{\logoit}\renewcommand{\headrulewidth}{0pt}}
+
+\definecolor{rojoucsc}{HTML}{D6092C}
+
+\renewcommand{\arraystretch}{1.3}
+\setlength{\parskip}{0.5em}
+\onehalfspacing
+\setlength{\fboxsep}{0pt}
+\setlength{\fboxrule}{0.4pt}
+
+% figura con borde y fuente
+\newcommand{\captura}[3][\textwidth]{%
+  \begin{figure}[H]
+    \centering
+    \caption{#3}\label{fig:#2}\vspace{4pt}
+    \fbox{\includegraphics[width=#1]{img/#2}}\par\smallskip
+    {\small\textbf{Fuente:} Elaboración propia.}
+  \end{figure}}
+
+\newcommand{\fuente}{\par\smallskip{\small\textbf{Fuente:} Elaboración propia.}}
+
+% estilos de los diagramas
+\tikzset{
+  paso/.style={draw, rounded corners=2pt, text width=4.2cm, align=center, minimum height=0.9cm, font=\small},
+  borde/.style={draw, rounded corners=0.45cm, text width=4.2cm, align=center, minimum height=0.9cm, font=\small\bfseries, fill=gray!15},
+  decision/.style={draw, diamond, aspect=2, text width=2.2cm, align=center, inner sep=1pt, font=\small},
+  flecha/.style={-{Stealth[length=2.2mm]}, thick},
+  etiqueta/.style={font=\small}
+}
+
+\begin{document}
+
+% Portada
+\begin{titlepage}
+  \thispagestyle{portada}
+  \sffamily
+  \centering
+  \vspace*{3.5cm}
+  {\fontsize{32}{38}\selectfont\bfseries Automatización del pañol\par}
+  \vspace{0.8cm}
+  {\LARGE Informe final de práctica intermedia\par}
+  \vspace{3cm}
+  {\large\bfseries Universidad Católica de la Santísima Concepción\par}
+  \vspace{0.2cm}
+  {\large Ingeniería de Ejecución en Informática\par}
+  \vspace{2.5cm}
+  {\Large Benjamín Muñoz\par}
+  \vfill
+  {\large \today\par}
+\end{titlepage}
+
+% Resumen ejecutivo
+\section*{Resumen ejecutivo}
+
+Durante mi práctica intermedia, realizada entre el 24 de agosto y el 11 de diciembre de 2026 en el pañol del Instituto Tecnológico de la UCSC, sede Talcahuano, desarrollé un sistema web para el inventario del pañol. El sistema reemplaza la forma en que los docentes pedían los insumos para sus clases, que era lenta porque no había una forma rápida de saber qué había disponible.
+
+El proyecto se trabajó con la metodología Scrum, dividiendo el trabajo en sprints y revisando los avances con el supervisor. Lo desarrollé junto a un compañero de práctica: yo me encargué del catálogo, la automatización del Excel, el inicio de sesión con roles, la gestión de insumos y el control del stock, y él del carro de solicitudes y las reservas.
+
+Las principales actividades fueron: diseñar el catálogo de insumos, conectarlo con el Excel del inventario para que los insumos nuevos aparezcan solos, crear el inicio de sesión con dos tipos de usuario (encargado y docente), permitir que el encargado agregue, edite y elimine insumos desde la página, y agregar herramientas para revisar qué insumos hay que reponer y descargar el stock en Excel. Para esto utilicé Laravel, Livewire, Tailwind CSS y PhpSpreadsheet.
+
+Como resultado, el sistema quedó funcionando con el Excel real del pañol, con más de 650 insumos. Los docentes pueden ver el stock real y solicitar desde la página, y el encargado administra el inventario sin tener que actualizar la página a mano. Además, entregué el manual de ingeniería, el manual de usuario y el proyecto publicado en GitHub.
+
+\newpage
+\tableofcontents
+\newpage
+\listoffigures
+\listoftables
+\newpage
+
+% ---------------------------------------------------------------
+\section{Introducción}
+
+\subsection{Organización, unidad y modalidad}
+
+La práctica la realicé en el Instituto Tecnológico de la Universidad Católica de la Santísima Concepción, sede Talcahuano, específicamente en el pañol, que es donde se guarda el inventario de insumos, herramientas y equipos que se usan en las clases. El trabajo se realizó de forma presencial y se debían cumplir 360 horas.
+
+\subsection{Período}
+
+La práctica se realizó entre el 24 de agosto y el 11 de diciembre de 2026, de lunes a viernes. Tuve un horario flexible, ya que estaba cursando mi año al mismo tiempo, por lo que organicé mis horas para cumplir con la práctica sin descuidar las clases.
+
+\subsection{Objetivo General}
+
+Crear una página con un catálogo en el que los profesores puedan entrar y solicitar los insumos que necesitan para sus clases, y automatizar el sistema para que los insumos nuevos del inventario se agreguen solos al catálogo.
+
+\subsection{Objetivos Específicos}
+
+\begin{itemize}
+  \item Analizar cómo se manejaba el inventario del pañol y cómo estaba armado el Excel donde se registran los insumos.
+  \item Diseñar un catálogo web fácil de usar, con búsqueda y filtros, que se vea bien en computador y en celular.
+  \item Automatizar la carga del Excel del inventario, para que los insumos nuevos y los cambios aparezcan en la página sin intervención manual.
+  \item Implementar un inicio de sesión con dos tipos de usuario, encargado y docente, para que cada uno vea solo lo que le corresponde.
+  \item Permitir que el encargado administre los insumos desde la página y controle qué insumos hay que reponer.
+  \item Documentar el sistema con un manual de ingeniería y un manual de usuario.
+\end{itemize}
+
+\subsection{Metodología de trabajo}
+
+La metodología de trabajo fue Scrum. El proyecto se dividió en sprints, que son ciclos cortos de trabajo con objetivos definidos. Al terminar cada sprint se revisaba el avance con el supervisor y se definían las siguientes tareas según lo que faltaba o lo que había que corregir. Para organizar las tareas utilicé ClickUp, y además llevé una bitácora semanal con las actividades de cada día.
+
+% ---------------------------------------------------------------
+\newpage
+\section{Antecedentes generales de la organización}
+
+\subsection{Descripción general de la organización}
+
+La Universidad Católica de la Santísima Concepción es una organización que se basa en enseñar, para así formar profesionales a través de sus estudios, pero siempre con buenos valores. El Instituto Tecnológico es la parte de la universidad que imparte carreras técnicas, y tiene varias sedes, entre ellas la de Talcahuano, donde realicé la práctica.
+
+Las carreras del instituto tienen muchas clases prácticas, por lo que necesitan insumos y herramientas. Estos se guardan en el pañol, ordenados por áreas: Electrónica, Electricidad y Automatización, Refrigeración, Misceláneos, Maletas y Maquinaria, Herramientas Eléctricas, Construcción, y Topografía y EPP. Los docentes piden al pañol lo que necesitan para cada clase.
+
+\subsection{Misión y Visión de la organización}
+
+\begin{itemize}
+  \item \textbf{Misión:} formar profesionales que estén preparados para el mundo laboral.
+  \item \textbf{Visión:} ser una universidad prestigiosa, reconocida por sus valores, y una universidad católica formativa, innovadora y generadora de conocimiento.
+\end{itemize}
+
+\subsection{Equipo de trabajo}
+
+Durante la práctica trabajé con las siguientes personas:
+
+\begin{itemize}
+  \item \textbf{Supervisor de práctica:} entregó las instrucciones del proyecto, definió lo que esperaba del sistema y revisó los avances.
+  \item \textbf{Compañero de práctica:} desarrolló el carro de solicitudes y las reservas. Coordinamos el trabajo para que nuestras partes funcionaran juntas en el mismo sistema.
+  \item \textbf{Practicante del pañol:} un practicante de otra carrera que trabajaba en el pañol. Con él revisamos el inventario y el Excel que se iba a usar para el catálogo.
+  \item \textbf{Encargado del pañol:} es quien administra el inventario y uno de los usuarios principales del sistema.
+\end{itemize}
+
+\subsection{Plataformas tecnológicas utilizadas}
+
+Durante el desarrollo de la práctica utilicé diversos recursos tecnológicos:
+
+\begin{itemize}
+  \item \textbf{Visual Studio Code:} editor de código gratuito de Microsoft (Microsoft, 2026). Fue el editor que usé para programar todo el proyecto.
+  \item \textbf{Laravel:} framework de PHP para crear aplicaciones web (Laravel, 2026). Es la base del sistema: maneja las rutas, el inicio de sesión, la base de datos y las tareas programadas.
+  \item \textbf{Livewire:} herramienta de Laravel que permite crear páginas dinámicas sin recargar (Livewire, 2026). La usé en el catálogo, para que la búsqueda y los filtros funcionen al instante.
+  \item \textbf{Tailwind CSS:} framework de CSS que permite diseñar páginas web de forma rápida y adaptable a distintos tamaños de pantalla (Tailwind Labs, 2026). Con él diseñé todas las pantallas.
+  \item \textbf{PhpSpreadsheet:} librería de PHP para leer y crear archivos de Excel (PhpSpreadsheet, 2026). La usé para leer el Excel del inventario y para generar los Excel de stock y de reposición.
+  \item \textbf{SQLite:} base de datos liviana que se guarda en un solo archivo (SQLite, 2026). Es donde se guardan los usuarios, los insumos y las solicitudes.
+  \item \textbf{XAMPP:} paquete que instala PHP y un servidor en Windows (Apache Friends, 2026). Lo usé como entorno local para ejecutar el proyecto.
+  \item \textbf{Excel:} es donde está guardado el inventario del pañol y donde se agregan los insumos nuevos, que después el sistema carga solo.
+  \item \textbf{ClickUp:} herramienta para organizar y gestionar tareas (ClickUp, 2026). Así tuve una mejor planificación del trabajo a lo largo del proyecto.
+  \item \textbf{GitHub:} plataforma en la nube para el control de versiones (GitHub, 2026). La usé para coordinar el proyecto con mi compañero y para publicar el proyecto final.
+  \item \textbf{Discord y WhatsApp:} aplicaciones de mensajería. Discord lo usé para trabajar con mi compañero de práctica, ya sea para hacer consultas o traspasar información, y WhatsApp para coordinar con el practicante del pañol.
+\end{itemize}
+
+% ---------------------------------------------------------------
+\newpage
+\section{Descripción de las actividades realizadas}
+
+Las actividades se realizaron por etapas, siguiendo la metodología Scrum. Primero se planificó el proyecto y se diseñó el catálogo; después se conectó con los datos del inventario, se automatizó la carga del Excel y se agregaron el inicio de sesión, la gestión de insumos y el control del stock. Al final se probó todo el sistema y se preparó la entrega.
+
+\subsection{Planificación y análisis}
+
+Al comenzar la práctica hablamos con el supervisor para que nos diera las instrucciones de lo que teníamos que realizar en el proyecto y qué esperaba de él. En el pañol también había un practicante de otra carrera, con el cual creamos un grupo de WhatsApp para estar más al tanto del inventario y del Excel que íbamos a utilizar para el catálogo.
+
+Después hice una lluvia de ideas, revisando páginas ya consolidadas para tomar ideas de diseño e implementarlas en el proyecto. También utilicé ClickUp para llevar un mejor orden de mis tareas.
+
+\subsection{Diseño del catálogo}
+
+Primero comencé con las divisiones de la página y luego realicé botones interactivos para las áreas del pañol. Hice las tarjetas que iban a estar en el catálogo y puse arriba a la derecha un ícono de usuario, como el del portal institucional, con mis propias especificaciones (Figura~\ref{fig:avance-catalogo}).
+
+\captura{avance-catalogo}{Primera versión del catálogo}
+
+Luego realicé la barra de búsqueda y la hice funcionar, para facilitar la búsqueda de los materiales del pañol. Después trabajé con las tarjetas del catálogo para que se pudieran seleccionar: al apretar la imagen de una tarjeta, se expande únicamente la imagen (Figura~\ref{fig:avance-imagen}). También hice que la página conserve su forma cuando la ventana se reduce o se maximiza.
+
+\captura[0.85\textwidth]{avance-imagen}{Imagen ampliada de un insumo}
+
+Los botones de las áreas permiten filtrar el catálogo, por ejemplo, para ver solo las herramientas (Figura~\ref{fig:avance-filtros}).
+
+\captura[0.8\textwidth]{avance-filtros}{Filtro por área del inventario}
+
+\subsection{Conexión del catálogo con los datos del inventario}
+
+En la segunda fase me di cuenta de que era esencial dejar el encabezado limpio, así que dejé únicamente el logo y la búsqueda. Agregué si los insumos eran fungibles o no, con un signo de ayuda que explica lo que significa la palabra fungible, y mejoré los botones de las áreas del inventario.
+
+El cambio más grande fue en las tarjetas: al unir la base de datos con el catálogo, las tarjetas muestran el nombre real de cada insumo, su área, su estante, su código y su stock (Figura~\ref{fig:03-catalogo-docente}).
+
+\captura{03-catalogo-docente}{Catálogo con los datos del inventario}
+
+Al apretar el botón \textbf{Solicitar} se abre la página del insumo, donde se elige cuántas unidades agregar a la solicitud. Los datos del insumo también se cargan solos desde la base de datos, y arriba a la derecha hay un botón para volver al catálogo si no se quiere realizar la acción (Figura~\ref{fig:06-detalle-insumo}).
+
+\captura{06-detalle-insumo}{Página de detalle de un insumo}
+
+\subsection{Arquitectura del sistema}
+
+El sistema es una aplicación web construida con Laravel, que sigue el patrón MVC (Modelo, Vista, Controlador). El usuario entra desde el navegador, el servidor procesa la petición y responde con la página ya armada. El catálogo es un componente de Livewire, por lo que la búsqueda y los filtros funcionan sin recargar la página completa.
+
+Además de las peticiones de los usuarios, hay un proceso que corre en segundo plano: el programador de tareas de Laravel ejecuta cada 5 minutos el comando que revisa el Excel del inventario y actualiza la base de datos si hubo cambios (Figura~\ref{fig:arquitectura}).
+
+\begin{figure}[H]
+\centering
+\caption{Arquitectura general del sistema}\label{fig:arquitectura}\vspace{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  caja/.style={draw, rounded corners=3pt, align=center, text width=2.7cm, minimum height=1.2cm, font=\small, fill=white},
+  bd/.style={draw, cylinder, shape border rotate=90, aspect=0.25, align=center, minimum height=1.6cm, minimum width=2.4cm, font=\small, fill=white}
+]
+  \node[caja, fill=gray!10] (nav) at (0,0) {Navegador\\(docente o encargado)};
+  \node[caja] (rutas) at (3.8,0) {Rutas};
+  \node[caja] (ctrl) at (7.6,0) {Controladores\\y componente\\Livewire};
+  \node[caja] (mod) at (11.4,0) {Modelos\\Eloquent};
+  \node[caja] (vis) at (7.6,-2.3) {Vistas Blade\\+ Tailwind CSS};
+  \node[caja] (prog) at (7.6,2.6) {Programador\\de tareas\\(cada 5 min)};
+  \node[caja] (cmd) at (11.4,2.6) {Comando\\insumos:importar};
+  \node[bd] (db) at (15.2,0) {Base de datos\\SQLite};
+  \node[caja, fill=green!8] (xls) at (15.2,2.6) {Inventario\\Excel};
+
+  \node[draw=rojoucsc, dashed, thick, rounded corners=6pt, inner sep=10pt,
+        fit=(rutas)(ctrl)(mod)(vis)(prog)(cmd), label={[font=\small\bfseries, text=rojoucsc]above:Servidor Laravel}] {};
+
+  \draw[flecha] (nav) -- node[above, font=\scriptsize]{petición} (rutas);
+  \draw[flecha] (rutas) -- (ctrl);
+  \draw[flecha] (ctrl) -- (mod);
+  \draw[flecha] (mod) -- (db);
+  \draw[flecha] (ctrl) -- (vis);
+  \draw[flecha] (vis.west) -| node[pos=0.25, below, font=\scriptsize]{HTML} (nav.south);
+  \draw[flecha] (prog) -- (cmd);
+  \draw[flecha] (xls) -- node[above, font=\scriptsize]{lee} (cmd);
+  \draw[flecha] (cmd) -- node[right, font=\scriptsize]{guarda} (mod);
+\end{tikzpicture}}
+\fuente
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Rutas y controladores:} reciben cada petición, revisan si el usuario tiene permiso y deciden qué hacer.
+  \item \textbf{Modelos:} representan las tablas de la base de datos: usuarios, insumos y solicitudes.
+  \item \textbf{Vistas:} son las páginas que ve el usuario, diseñadas con Tailwind CSS.
+  \item \textbf{Comando de importación:} lee el Excel del inventario y carga o actualiza los insumos.
+\end{itemize}
+
+El detalle técnico del sistema (base de datos, requisitos, casos de uso e instalación) está en el manual de ingeniería.
+
+\subsection{Automatización del Excel}
+
+Esta fue la parte más difícil del proyecto. Hasta ese momento la página estaba lista en lo visual, pero los insumos no venían del Excel del inventario. Primero revisé cómo estaba armado el Excel: cada fila es un insumo, con su espacio físico (el estante), su nombre, su cantidad, su código o SKU y si es fungible o no.
+
+Después hice un comando que lee el Excel y carga los insumos en la base de datos. A partir de la letra del estante se asigna sola el área del insumo; por ejemplo, un insumo en el estante C3 queda en el área de Refrigeración. Al probar con el Excel real, que tiene más de 650 insumos, aparecieron filas que daban problemas: filas sin código o sin nombre, códigos repetidos y cantidades escritas con texto. Corregí cada uno de esos casos para que la carga no se detuviera por una fila con errores.
+
+Luego hice que el sistema revise el Excel cada 5 minutos. Para no hacer trabajo de más, el sistema guarda una huella del archivo, que es como una firma que cambia cuando el archivo cambia. Si la huella es la misma que la última vez, el sistema no hace nada. El catálogo, por su parte, se actualiza solo cada 10 minutos, sin tener que recargar la página. Al principio los tiempos eran mucho más cortos, pero los ajusté porque era demasiado seguido y cargaba el sistema sin necesidad.
+
+Con el avance del proyecto tuve que agregar algunas reglas, para que la automatización no pasara a llevar los cambios hechos desde la página:
+
+\begin{itemize}
+  \item \textbf{El stock no se reemplaza:} el stock de un insumo va bajando con las solicitudes, por lo que la cantidad del Excel solo se usa cuando el insumo es nuevo.
+  \item \textbf{Lo editado no se pierde:} el sistema guarda también una huella de cada fila. Si la fila no cambió en el Excel, se respetan los cambios que el encargado hizo en la página.
+  \item \textbf{Lo eliminado no vuelve:} si el encargado elimina un insumo desde la página, no se vuelve a cargar aunque siga en el Excel.
+\end{itemize}
+
+La Figura~\ref{fig:flujo-excel} muestra cómo funciona la revisión del Excel.
+
+\begin{figure}[H]
+\centering
+\caption{Funcionamiento de la revisión del Excel}\label{fig:flujo-excel}\vspace{4pt}
+\begin{tikzpicture}[node distance=0.5cm]
+  \node[borde] (i) {Cada 5 minutos};
+  \node[decision, below=of i] (d1) {¿El Excel cambió?};
+  \node[paso, right=1.2cm of d1] (n1) {No hace nada};
+  \node[paso, below=of d1] (a) {Leer cada fila del Excel};
+  \node[decision, below=of a] (d2) {¿La fila es válida?};
+  \node[paso, right=1.2cm of d2] (n2) {Se omite (sin SKU, sin nombre o SKU repetido)};
+  \node[decision, below=of d2] (d3) {¿El insumo ya existe?};
+  \node[paso, right=1.2cm of d3] (s1) {Si la fila cambió, se actualizan sus datos sin tocar el stock. Si fue eliminado, no vuelve};
+  \node[paso, below=of d3] (s2) {Se crea el insumo con la cantidad del Excel};
+  \node[borde, below=of s2] (fin) {El catálogo muestra los cambios};
+  \draw[flecha] (i) -- (d1);
+  \draw[flecha] (d1) -- node[above, etiqueta] {No} (n1);
+  \draw[flecha] (d1) -- node[right, etiqueta] {Sí} (a);
+  \draw[flecha] (a) -- (d2);
+  \draw[flecha] (d2) -- node[above, etiqueta] {No} (n2);
+  \draw[flecha] (d2) -- node[right, etiqueta] {Sí} (d3);
+  \draw[flecha] (d3) -- node[above, etiqueta] {Sí} (s1);
+  \draw[flecha] (d3) -- node[right, etiqueta] {No} (s2);
+  \draw[flecha] (s2) -- (fin);
+  \draw[flecha] (s1.south) |- (fin.east);
+\end{tikzpicture}
+\fuente
+\end{figure}
+
+\subsection{Control del stock}
+
+Como el stock baja con cada solicitud, el encargado necesitaba una forma de tener el inventario al día. Para esto agregué el botón \textbf{Exportar stock}, que descarga un Excel con el stock actual de todos los insumos, con los agotados marcados en rojo y los con poco stock en amarillo.
+
+También agregué un aviso amarillo, visible solo para el encargado, con la cantidad de insumos agotados y con poco stock (3 unidades o menos). Desde ese aviso, el botón \textbf{Ver por reponer} filtra el catálogo con esos insumos, ordenados de menor a mayor stock, y el botón \textbf{Descargar lista} descarga un Excel solo con los insumos que hay que reponer (Figura~\ref{fig:09-por-reponer}).
+
+\captura{09-por-reponer}{Catálogo filtrado con los insumos por reponer}
+
+\subsection{Inicio de sesión y roles}
+
+Definí los dos tipos de usuario del sistema: el encargado del pañol, que administra el inventario, y los docentes, que entran a ver el catálogo y solicitar insumos. A cada usuario le agregué su RUT y su rol.
+
+Diseñé la pantalla de inicio de sesión con los colores de la UCSC (Figura~\ref{fig:01-login}). Se puede entrar con el RUT o con el correo, y el RUT se puede escribir con o sin puntos y con o sin guion, porque cada persona lo escribe de forma distinta.
+
+\captura[0.8\textwidth]{01-login}{Pantalla de inicio de sesión}
+
+Para la seguridad, agregué un bloqueo temporal después de 5 intentos fallidos en un minuto, para que no se pueda adivinar la contraseña probando muchas veces, y protegí todas las páginas para que no se puedan ver sin iniciar sesión. Si un docente intenta entrar a una página que es solo del encargado, por ejemplo escribiendo la dirección del formulario de nuevo insumo, aparece una página de sin permiso (Figura~\ref{fig:07-sin-permiso}).
+
+\captura[0.8\textwidth]{07-sin-permiso}{Página de sin permiso}
+
+Por último, agregué el menú del usuario con su nombre, su rol y la opción de cerrar sesión, y preparé un comando para crear cuentas nuevas, además de dos cuentas de prueba (una de encargado y otra de docente) para revisar lo que puede ver cada una.
+
+\subsection{Gestión de insumos y mejoras del catálogo}
+
+En esta etapa el encargado pasó a poder administrar los insumos desde la misma página, sin tener que abrir el Excel. Agregué el botón \textbf{Nuevo insumo} en el encabezado, que abre un formulario con el nombre, el código, el estante, el stock y si es fungible o no (Figura~\ref{fig:10-nuevo-insumo}). Con solo poner el estante, el área del insumo se asigna sola.
+
+\captura[0.85\textwidth]{10-nuevo-insumo}{Formulario para agregar un insumo}
+
+En cada tarjeta agregué un botón con un lápiz para editar el insumo y otro con un basurero para eliminarlo, que pide confirmación antes de borrar. Estos botones solo le aparecen al encargado (Figura~\ref{fig:08-catalogo-encargado}). Además, dejé el valor de todos los insumos en 0, ya que en el pañol no se cobra nada.
+
+\captura{08-catalogo-encargado}{Catálogo con las opciones del encargado}
+
+También mejoré el diseño del catálogo: rediseñé la barra lateral de filtros, puse los nombres completos de las áreas, que antes salían cortados, y agregué la cantidad de insumos de cada filtro y un botón para limpiarlos. En las tarjetas pasé la etiqueta fungible o no fungible a la imagen y dejé el estado del stock solo con la palabra en color. Revisé que todo se viera bien en celular, donde los filtros aparecen plegados para que se vean primero los insumos.
+
+\subsection{Pruebas, entrega y documentación}
+
+En la última etapa probé el sistema completo con las cuentas de encargado y de docente: el inicio de sesión, lo que puede ver y hacer cada uno, y agregar, editar y eliminar insumos. También revisé que la actualización desde el Excel siguiera funcionando con todos los cambios, probando con un insumo nuevo, y corregí los detalles que encontré en las pruebas.
+
+Después ordené los comentarios del código para que fueran más claros y revisé qué archivos tenían que subirse a GitHub y cuáles no, como la configuración con datos privados. Subí el proyecto a GitHub y generé un archivo \texttt{.sql} con la base de datos, que probé importándolo en MySQL. Además, hice el logo del pañol, lo puse en el inicio de sesión y dejé todo el sistema con el mismo tono de rojo.
+
+Finalmente, preparé la documentación del proyecto:
+
+\begin{itemize}
+  \item \textbf{Manual de ingeniería:} arquitectura, tecnologías, base de datos, requisitos, casos de uso, diagrama de clases e instalación.
+  \item \textbf{Manual de usuario:} cómo usar el sistema paso a paso, con capturas de pantalla y los flujos de uso de cada tipo de usuario.
+  \item \textbf{README:} instrucciones para instalar y ejecutar el proyecto desde GitHub.
+\end{itemize}
+
+% ---------------------------------------------------------------
+\newpage
+\section{Resultados}
+
+El objetivo principal de la práctica se cumplió. El sistema quedó funcionando con el Excel real del pañol: los insumos se cargan solos desde el inventario, los docentes pueden ver el stock real y solicitar desde la página, y el encargado administra los insumos sin tener que actualizar la página a mano.
+
+Mi parte del sistema quedó con las siguientes funciones:
+
+\begin{itemize}
+  \item Catálogo con búsqueda por nombre, código o estante, filtros por tipo, estado del stock y área, y orden por nombre o stock.
+  \item Carga automática del Excel del inventario cada 5 minutos, respetando el stock y los cambios hechos desde la página.
+  \item Inicio de sesión con RUT o correo, con bloqueo después de varios intentos fallidos.
+  \item Dos tipos de usuario, encargado y docente, cada uno con sus permisos.
+  \item Agregar, editar y eliminar insumos desde la página.
+  \item Aviso de insumos por reponer, descarga de la lista de reposición y exportación del stock en Excel.
+  \item Diseño adaptable a computador y celular.
+\end{itemize}
+
+La Tabla~\ref{tab:comparacion} resume las principales diferencias entre la forma anterior de manejar el pañol y el sistema nuevo.
+
+\begin{table}[H]
+\centering
+\caption{Comparación entre el proceso anterior y el sistema nuevo}\label{tab:comparacion}
+\begin{tabular}{|p{3.2cm}|p{5.4cm}|p{5.6cm}|}
+\hline
+\rowcolor{gray!15}\textbf{Aspecto} & \textbf{Antes} & \textbf{Con el sistema} \\ \hline
+\textbf{Consulta del stock} & Había que preguntar en el pañol o revisar el Excel. & El docente ve el stock real en la página, desde el computador o el celular. \\ \hline
+\textbf{Búsqueda} & Buscar a mano entre cientos de filas del Excel. & Búsqueda y filtros que funcionan al instante. \\ \hline
+\textbf{Insumos nuevos} & Había que avisar o actualizar a mano. & Se agregan al Excel o desde la página y aparecen solos en el catálogo. \\ \hline
+\textbf{Reposición} & No había una forma rápida de saber qué faltaba. & Aviso de insumos agotados o con poco stock y descarga de la lista. \\ \hline
+\textbf{Acceso} & Sin control de quién consultaba o modificaba. & Inicio de sesión con roles: solo el encargado puede modificar insumos. \\ \hline
+\end{tabular}
+\fuente
+\end{table}
+
+% ---------------------------------------------------------------
+\newpage
+\section{Reflexión}
+
+Al comenzar la práctica tenía dudas sobre la automatización del Excel, porque sabía que era el paso más difícil del proyecto y no tenía claro cómo iba a funcionar con un archivo tan grande. Mientras avanzaba entendí que lo importante no era saber todo desde el principio, sino ir probando, encontrar los errores y corregirlos de a poco.
+
+En lo técnico, el mayor aprendizaje fue trabajar con datos reales. Cuando probé con el Excel real del pañol aparecieron casos que no había considerado, como filas sin código, códigos repetidos o cantidades escritas con texto. Esto me enseñó que un sistema no solo tiene que funcionar con los datos de prueba, sino también con los errores que se dan en la realidad. También aprendí lo importante que es probar el sistema desde el punto de vista de cada usuario, ya que al entrar con la cuenta de docente encontré detalles que con la cuenta de encargado no se notaban.
+
+Otro aprendizaje fue el trabajo en equipo. Al desarrollar el sistema junto a mi compañero tuvimos que coordinar nuestras partes para que funcionaran juntas, ponernos de acuerdo en los cambios y usar GitHub para no pisar el trabajo del otro. Además, tuve que organizar bien mis horas, porque estaba cursando mi año al mismo tiempo que la práctica.
+
+A nivel personal creo que el proyecto me sirvió bastante, ya que se asemeja a la realidad de un trabajo: piden avances, hay plazos y hay objetivos que cumplir. También me di cuenta de que documentar el sistema es tan importante como programarlo, porque sin los manuales otra persona no podría usarlo ni mantenerlo.
+
+% ---------------------------------------------------------------
+\newpage
+\section{Conclusiones}
+
+El proyecto es bastante innovador, ya que el proceso de pedir los insumos era muy lento. Con la página nueva y la automatización ahora es un proceso mucho más fácil y rápido: los docentes ven el stock real y solicitan desde la página, y el encargado administra los insumos sin tener que actualizar la página a mano.
+
+Se cumplieron los objetivos planteados al inicio. La automatización del Excel, que era el paso más difícil, quedó funcionando: los insumos que se agregan al Excel aparecen solos en el catálogo y los cambios que hace el encargado en la página no se pierden. Además, el sistema quedó protegido con inicio de sesión y roles, y el encargado tiene herramientas para controlar el stock y saber qué hay que reponer.
+
+El sistema también deja la posibilidad de seguir mejorándolo. Algunas mejoras que se podrían hacer más adelante son agregar las fotos reales de los insumos, que hoy muestran una imagen de ejemplo, agregar la recuperación de contraseña por correo y dejar el sistema instalado en un servidor de la universidad con MySQL.
+
+A nivel personal, la práctica me permitió aplicar lo aprendido en la carrera en un problema real, aprender nuevas herramientas y mejorar en la organización del trabajo. Me llevo la experiencia de haber desarrollado un sistema completo, desde el diseño hasta la entrega, que va a ser usado por el pañol.
+
+% ---------------------------------------------------------------
+\newpage
+\section*{Referencias}
+\addcontentsline{toc}{section}{Referencias}
+
+\begin{itemize}[leftmargin=1.5em, itemindent=-1.5em, label={}]
+  \item Apache Friends. (2026). \textit{XAMPP}. Recuperado de \url{https://www.apachefriends.org}
+  \item ClickUp. (2026). \textit{Product overview}. Recuperado de \url{https://clickup.com/features}
+  \item GitHub. (2026). \textit{GitHub Docs}. Recuperado de \url{https://docs.github.com}
+  \item Laravel. (2026). \textit{Laravel documentation}. Recuperado de \url{https://laravel.com/docs}
+  \item Livewire. (2026). \textit{Livewire documentation}. Recuperado de \url{https://livewire.laravel.com/docs}
+  \item Microsoft. (2026). \textit{Visual Studio Code documentation}. Recuperado de \url{https://code.visualstudio.com/docs}
+  \item PhpSpreadsheet. (2026). \textit{PhpSpreadsheet documentation}. Recuperado de \url{https://phpspreadsheet.readthedocs.io}
+  \item SQLite. (2026). \textit{SQLite documentation}. Recuperado de \url{https://www.sqlite.org/docs.html}
+  \item Tailwind Labs. (2026). \textit{Tailwind CSS documentation}. Recuperado de \url{https://tailwindcss.com/docs}
+\end{itemize}
+
+\end{document}
